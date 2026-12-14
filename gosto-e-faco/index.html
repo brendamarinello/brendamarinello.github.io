@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8">
+<script>window.__BM_APP="gosto-e-faco-supervisao";</script>
+<script>
+/* Camada de compatibilidade — Brenda Marinello
+   Substitui, fora do Claude, os recursos que o app usava dentro do Claude:
+   - db: banco de dados guardado NESTE navegador (IndexedDB), mesma interface
+   - downloads: baixa o arquivo pelo navegador
+   - dictation: ditado por voz do próprio navegador (Chrome/Safari), quando existir
+   - sample (IA) e user: indisponíveis fora do Claude (retornam null) */
+(function () {
+  if (window.claude && window.claude.use) return;
+  var APP = window.__BM_APP || location.pathname || "app";
+  var DBNAME = "bm-compat-" + APP;
+
+  /* ---------- banco local (IndexedDB) ---------- */
+  var mem = null, idb = null, listeners = [];
+  function openIdb() {
+    return new Promise(function (res) {
+      try {
+        var r = indexedDB.open(DBNAME, 1);
+        r.onupgradeneeded = function () { r.result.createObjectStore("docs"); };
+        r.onsuccess = function () { res(r.result); };
+        r.onerror = function () { res(null); };
+      } catch (e) { res(null); }
+    });
+  }
+  function loadAll() {
+    if (mem) return Promise.resolve();
+    return openIdb().then(function (d) {
+      idb = d; mem = new Map();
+      if (!d) { // sem IndexedDB: tenta localStorage
+        try { var raw = localStorage.getItem(DBNAME); if (raw) { var o = JSON.parse(raw); Object.keys(o).forEach(function (k) { mem.set(k, o[k]); }); } } catch (e) {}
+        return;
+      }
+      return new Promise(function (res) {
+        try {
+          var tx = d.transaction("docs", "readonly"), st = tx.objectStore("docs"), cur = st.openCursor();
+          cur.onsuccess = function () { var c = cur.result; if (c) { mem.set(c.key, c.value); c.continue(); } else res(); };
+          cur.onerror = function () { res(); };
+        } catch (e) { res(); }
+      });
+    });
+  }
+  function persist(path, val) {
+    if (!idb) {
+      try { var o = {}; mem.forEach(function (v, k) { o[k] = v; }); localStorage.setItem(DBNAME, JSON.stringify(o)); return Promise.resolve(); }
+      catch (e) { return Promise.reject({ code: "quota_exceeded", message: "Sem espaço no navegador" }); }
+    }
+    return new Promise(function (res, rej) {
+      try {
+        var tx = idb.transaction("docs", "readwrite"), st = tx.objectStore("docs");
+        if (val === undefined) st.delete(path); else st.put(val, path);
+        tx.oncomplete = function () { res(); };
+        tx.onerror = function () { rej({ code: "write_failed", message: String(tx.error) }); };
+        tx.onabort = function () { rej({ code: "quota_exceeded", message: String(tx.error) }); };
+      } catch (e) { rej({ code: "write_failed", message: String(e) }); }
+    });
+  }
+  function clone(v) { try { return structuredClone(v); } catch (e) { return JSON.parse(JSON.stringify(v)); } }
+  function parentOf(path) { var i = path.lastIndexOf("/"); return i < 0 ? "" : path.slice(0, i); }
+  function idOf(path) { return path.slice(path.lastIndexOf("/") + 1); }
+  function docSnap(path) {
+    var has = mem.has(path), v = mem.get(path);
+    return { id: idOf(path), exists: has, ref: makeDoc(path), data: function () { return has ? clone(v) : undefined; } };
+  }
+  function colSnap(col, lim) {
+    var docs = [];
+    mem.forEach(function (v, k) { if (parentOf(k) === col) docs.push(docSnap(k)); });
+    if (lim) docs = docs.slice(0, lim);
+    return { docs: docs, size: docs.length, empty: !docs.length, forEach: function (f) { docs.forEach(f); } };
+  }
+  function notify(path) {
+    var col = parentOf(path);
+    listeners.forEach(function (l) { if (l.col === col) { try { l.cb(colSnap(col)); } catch (e) { console.error(e); } } });
+  }
+  function makeDoc(path) {
+    return {
+      id: idOf(path), path: path,
+      get: function () { return Promise.resolve(docSnap(path)); },
+      set: function (data, opts) {
+        var v = (opts && opts.merge && mem.has(path)) ? Object.assign(clone(mem.get(path)), clone(data)) : clone(data);
+        mem.set(path, v); notify(path); return persist(path, v);
+      },
+      update: function (data) {
+        var v = Object.assign(mem.has(path) ? clone(mem.get(path)) : {}, clone(data));
+        mem.set(path, v); notify(path); return persist(path, v);
+      },
+      delete: function () { mem.delete(path); notify(path); return persist(path, undefined); },
+      collection: function (c) { return makeCol(path + "/" + c); }
+    };
+  }
+  function makeCol(col, lim) {
+    return {
+      id: idOf(col), path: col,
+      doc: function (id) { return makeDoc(col + "/" + (id || Math.random().toString(36).slice(2) + Date.now().toString(36))); },
+      add: function (data) { var d = this.doc(); return d.set(data).then(function () { return d; }); },
+      get: function () { return Promise.resolve(colSnap(col, lim)); },
+      limit: function (n) { return makeCol(col, n); },
+      orderBy: function () { return makeCol(col, lim); },
+      onSnapshot: function (cb) {
+        var l = { col: col, cb: cb }; listeners.push(l);
+        setTimeout(function () { try { cb(colSnap(col)); } catch (e) { console.error(e); } }, 0);
+        return function () { listeners = listeners.filter(function (x) { return x !== l; }); };
+      }
+    };
+  }
+  var dbApi = {
+    collection: function (c) { return makeCol(c); },
+    doc: function (p) { return makeDoc(p); },
+    /* extras para backup manual */
+    _exportAll: function () { var o = {}; mem.forEach(function (v, k) { o[k] = v; }); return o; },
+    _importAll: function (o) { return Promise.all(Object.keys(o).map(function (k) { mem.set(k, o[k]); notify(k); return persist(k, o[k]); })); }
+  };
+
+  /* ---------- downloads ---------- */
+  var downloadsApi = {
+    save: function (opt) {
+      return new Promise(function (res, rej) {
+        try {
+          var d = opt.data, blob;
+          if (d instanceof Blob) blob = d;
+          else if (typeof d === "string") blob = new Blob([d], { type: opt.mimeType || (/\.html?$/i.test(opt.filename) ? "text/html" : /\.csv$/i.test(opt.filename) ? "text/csv" : /\.json$/i.test(opt.filename) ? "application/json" : "text/plain") + ";charset=utf-8" });
+          else blob = new Blob([d], { type: opt.mimeType || (/\.pdf$/i.test(opt.filename) ? "application/pdf" : "application/octet-stream") });
+          var url = URL.createObjectURL(blob), a = document.createElement("a");
+          a.href = url; a.download = opt.filename || "arquivo"; document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(function () { URL.revokeObjectURL(url); }, 10000); res(true);
+        } catch (e) { rej({ code: "failed", message: String(e) }); }
+      });
+    }
+  };
+
+  /* ---------- ditado por voz (Web Speech API) ---------- */
+  function makeDictation() {
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) return null;
+    var rec = null, want = false, cbs = { s: [], p: [], f: [] };
+    function emit(k, v) { cbs[k].forEach(function (f) { try { f(v); } catch (e) { console.error(e); } }); }
+    function build() {
+      rec = new SR(); rec.lang = "pt-BR"; rec.continuous = true; rec.interimResults = true;
+      rec.onstart = function () { emit("s", { state: "listening" }); };
+      rec.onresult = function (ev) {
+        var part = "";
+        for (var i = ev.resultIndex; i < ev.results.length; i++) {
+          var r = ev.results[i];
+          if (r.isFinal) emit("f", { text: r[0].transcript }); else part += r[0].transcript;
+        }
+        emit("p", { text: part });
+      };
+      rec.onerror = function (e) {
+        if (e.error === "not-allowed" || e.error === "service-not-allowed") { want = false; emit("s", { state: "idle", reason: "not_granted" }); }
+      };
+      rec.onend = function () { if (want) { try { rec.start(); return; } catch (e) {} } emit("s", { state: "idle", reason: "stopped" }); };
+    }
+    return {
+      start: function () { want = true; if (!rec) build(); try { rec.start(); } catch (e) {} return Promise.resolve(); },
+      stop: function () { want = false; try { rec && rec.stop(); } catch (e) {} return Promise.resolve(); },
+      onState: function (f) { cbs.s.push(f); }, onPartial: function (f) { cbs.p.push(f); }, onFinal: function (f) { cbs.f.push(f); }
+    };
+  }
+  var dict;
+
+  window.claude = {
+    __compat: true,
+    use: function (name) {
+      if (name === "db") return loadAll().then(function () { return dbApi; });
+      if (name === "downloads") return Promise.resolve(downloadsApi);
+      if (name === "dictation") { if (dict === undefined) dict = makeDictation(); return Promise.resolve(dict); }
+      if (name === "user") return Promise.resolve({ id: function () { return Promise.resolve("local"); }, isOwner: function () { return Promise.resolve(true); }, name: function () { return Promise.resolve(""); } });
+      return Promise.resolve(null); // sample (IA): indisponível fora do Claude
+    }
+  };
+})();
+
+</script>
+
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gosto e faço (modelo)</title>
+<meta name="claude:search" content="Modelo em branco do exercício de autorreflexão em quatro quadrantes: gosto e faço, gosto e não faço, não gosto e faço, não gosto e não faço. Para preencher em sessão e zerar a cada uso. uma etapa para marcar motivos, perguntas de reflexão e um pequeno plano de ação.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&amp;family=Figtree:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15131c);--ink:light-dark(#221d2e,#ece8f3);--mute:light-dark(#6c6679,#a29bb0);--line:light-dark(#e6e2ec,#2c2838);--card:light-dark(#faf9fc,#1d1a26);
+--a:light-dark(#2f8a66,#5cc49a);--aS:light-dark(#e7f4ee,#173228);--b:light-dark(#b9820c,#e8b84a);--bS:light-dark(#fbf2dc,#342a12);--c:light-dark(#c4472f,#ee7d66);--cS:light-dark(#fbe7e2,#3a1d18);--d:light-dark(#5d6577,#9aa3b6);--dS:light-dark(#eef0f4,#23262f)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:600;line-height:1.08;text-wrap:balance;margin:0}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}.wrap{max-width:1180px;margin:0 auto}
+button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--b);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.top{display:flex;flex-wrap:wrap;gap:12px 32px;align-items:end;justify-content:space-between;margin-bottom:22px}
+.top h1{font-size:clamp(32px,5vw,48px)}.top p{margin:8px 0 0;color:var(--mute);max-width:60ch}
+.steps{display:flex;gap:8px;flex-wrap:wrap}
+.steps span{font-size:14px;padding:6px 12px;border-radius:99px;background:var(--card);border:1px solid var(--line);color:var(--mute)}
+.steps span.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.mx{display:grid;grid-template-columns:44px minmax(0,1fr) minmax(0,1fr);grid-template-rows:40px auto auto;gap:10px}
+.ax{display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;color:var(--mute)}
+.ax.v{writing-mode:vertical-rl;transform:rotate(180deg)}
+.q{border-radius:18px;padding:18px;background:var(--s);border:1px solid color-mix(in srgb,var(--k) 22%,transparent);display:flex;flex-direction:column;min-height:260px}
+.q h2{font-size:22px;color:var(--k)}.q .sub{font-size:14px;color:var(--mute);margin:4px 0 12px}
+.q ul{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:6px;flex:1;align-content:start}
+.q li{display:flex;gap:8px;align-items:center;background:var(--bg);border-radius:10px;padding:8px 8px 8px 12px;font-size:15px;border:1px solid var(--line)}
+.q li span{flex:1;overflow-wrap:anywhere}
+.q li button{border:0;background:none;color:var(--mute);width:32px;height:32px;border-radius:8px;font-size:18px;line-height:1}
+.q li button:hover{background:var(--line)}
+.add{display:flex;gap:6px}
+.add input{flex:1;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 12px;font-size:16px}
+.add button{height:44px;padding:0 16px;border-radius:10px;border:0;background:var(--k);color:#fff;font-weight:600}
+.qa{--k:var(--a);--s:var(--aS)}.qb{--k:var(--b);--s:var(--bS)}.qc{--k:var(--c);--s:var(--cS)}.qd{--k:var(--d);--s:var(--dS)}
+.hint{font-size:14px;color:var(--mute);margin-top:14px}
+@media(max-width:700px){.mx{grid-template-columns:minmax(0,1fr);grid-template-rows:none}.ax{display:none}.q{min-height:0}}
+.sec{border-top:1px solid var(--line)}
+.sec h2{font-size:clamp(26px,3.5vw,34px)}
+.lead{color:var(--mute);margin:8px 0 22px;max-width:64ch}
+.mg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.mc{border-radius:16px;padding:18px 20px;background:var(--s)}
+.mc h3{font-size:19px;color:var(--k);margin-bottom:6px}
+.mc p{margin:0;max-width:62ch}
+.close{margin:22px 0 0;padding:18px 20px;border-radius:16px;border:1px dashed var(--line);max-width:780px}
+@media(max-width:700px){.mg{grid-template-columns:minmax(0,1fr)}}
+.grp{margin-bottom:28px}.grp h3{font-size:20px;margin-bottom:4px}.grp>p{margin:0 0 12px;color:var(--mute);font-size:15px}
+.it{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:8px 16px;padding:12px 0;border-top:1px solid var(--line);align-items:start}
+.it b{font-weight:600;padding-top:6px;overflow-wrap:anywhere}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:36px;padding:4px 12px;border-radius:99px;border:1px solid var(--line);background:var(--card);font-size:14px}
+.chips button[aria-pressed=true]{background:var(--k);border-color:var(--k);color:#fff}
+.none{color:var(--mute);font-style:italic;font-size:15px}
+@media(max-width:600px){.it{grid-template-columns:minmax(0,1fr)}.it b{padding-top:0}}
+.read{background:var(--card)}
+.rf{display:grid;gap:14px;max-width:820px}
+.rq{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+.rq h3{font-size:19px;margin-bottom:4px}
+.rq p{margin:0 0 10px;color:var(--mute);font-size:15px}
+.rq textarea{width:100%;min-height:90px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:10px 12px;font-size:16px;resize:vertical}
+.rq.k{background:var(--aS);border-color:transparent}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.box{border-radius:16px;padding:18px;background:var(--s)}.box h3{font-size:19px;color:var(--k);margin-bottom:10px}
+.box select,.box textarea{width:100%;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:10px 12px;font-size:16px;margin-bottom:8px}
+.box select{height:44px}.box textarea{min-height:84px;resize:vertical}
+.bar{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px;align-items:center}
+.btn{height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:600}
+.btn.p{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#msg{font-size:14px;color:var(--mute)}
+.btn.wa{display:inline-flex;align-items:center;text-decoration:none;background:#1f9d55;border-color:#1f9d55;color:#fff}
+#out{display:none;width:100%;min-height:220px;margin-top:12px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--card);font-size:14px}
+@media(max-width:700px){.pair{grid-template-columns:minmax(0,1fr)}}
+</style>
+<style>
+.nm{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px;font-weight:600;font-size:15px}
+.nm input{height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 12px;font-size:16px;width:min(320px,100%);font-weight:400}
+.btn.pdf{background:var(--bg);border-color:var(--ink)}
+#doc{display:none}
+@media print{
+ @page{margin:16mm}
+ body>*:not(#doc){display:none!important}
+ body{background:#fff!important;color:#111!important}
+ #doc{display:block;font:11.5pt/1.5 Figtree,Arial,sans-serif;color:#111}
+ #doc h1{font:600 24pt/1.1 Fraunces,Georgia,serif;margin:0 0 4px}
+ #doc .meta{color:#555;margin:0 0 18px}
+ #doc h2{font:600 15pt/1.2 Fraunces,Georgia,serif;margin:20px 0 8px;break-after:avoid}
+ #doc h3{font:600 12.5pt/1.2 Fraunces,Georgia,serif;margin:0 0 6px}
+ #doc h4{font-size:11.5pt;margin:0 0 2px}
+ #doc .dg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+ #doc .dg.c3{grid-template-columns:1fr 1fr 1fr}
+ #doc .dq{border:1px solid #ccc;border-radius:8px;padding:10px 12px;break-inside:avoid}
+ #doc ul{margin:0;padding-left:18px}#doc li span{color:#555}
+ #doc .dr{margin-bottom:10px;break-inside:avoid}#doc .dr p{margin:0}
+ #doc i{color:#777}
+}
+</style>
+<style>.gbox{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}.gbox .btn{height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--ink);background:var(--bg);font-weight:600;cursor:pointer}#gmsg{font-size:14px;color:var(--mute);max-width:46ch}</style>
+<style>.cred{border-top:1px solid var(--line);padding:22px max(5vw,16px) 32px;text-align:center;font-size:14px;color:var(--mute)}.cred a{color:inherit}@media print{#doc .dcred{margin-top:24px;padding-top:10px;border-top:1px solid #ccc;font-size:9.5pt;color:#555;text-align:center}}</style>
+</head>
+<body>
+
+<section class="band"><div class="wrap">
+  <div class="top">
+    <div><h1>Gosto e faço, gosto e não faço…</h1>
+    <p>Escreve o que vier, sem filtrar. Vale atividade, tarefa, hábito, relação, cuidado consigo. Tenta chegar em pelo menos 3 itens por quadrante.</p>
+    <label class="nm">Seu nome <input id="nome" autocomplete="name" placeholder="Escreve seu nome"></label></div>
+    <div style="display:flex;flex-direction:column;gap:10px;align-items:flex-end"><button class="btn tonly" id="rs2" style="height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--c);color:var(--c);background:transparent;font-weight:600">Zerar pra novo paciente</button><div class="tonly gbox" style="margin-top:0"><button class="btn" id="gen">Gerar arquivo pro paciente</button><span id="gmsg"></span></div><div class="steps" id="steps"><span class="on">1 · Preencher</span><span>2 · Aprofundar</span><span>3 · Refletir</span></div></div>
+  </div>
+  <div class="mx">
+    <div></div><div class="ax">Faço</div><div class="ax">Não faço</div>
+    <div class="ax v">Gosto</div>
+    <div class="q qa" data-q="a"><h2>Gosto e faço</h2><p class="sub">O que já te nutre hoje.</p><ul></ul><form class="add"><input placeholder="Ex.: caminhar no fim da tarde" aria-label="Novo item em gosto e faço"><button>+</button></form></div>
+    <div class="q qb" data-q="b"><h2>Gosto e não faço</h2><p class="sub">Desejo guardado, coisa adiada.</p><ul></ul><form class="add"><input placeholder="Ex.: cozinhar" aria-label="Novo item em gosto e não faço"><button>+</button></form></div>
+    <div class="ax v">Não gosto</div>
+    <div class="q qc" data-q="c"><h2>Não gosto e faço</h2><p class="sub">O que custa energia.</p><ul></ul><form class="add"><input placeholder="Ex.: dizer sim pra tudo" aria-label="Novo item em não gosto e faço"><button>+</button></form></div>
+    <div class="q qd" data-q="d"><h2>Não gosto e não faço</h2><p class="sub">Limites que você já sustenta (ou evita).</p><ul></ul><form class="add"><input placeholder="Ex.: acordar cedo" aria-label="Novo item em não gosto e não faço"><button>+</button></form></div>
+  </div>
+  <p class="hint">Na sessão: preenche junto com o paciente, clica em <b>Gerar arquivo pro paciente</b>, manda pelo WhatsApp e depois clica em Zerar.</p>
+</div></section>
+
+<section class="band sec"><div class="wrap">
+  <h2>Aprofundar: o que está por trás</h2>
+  <p class="lead">Marca quantas opções fizerem sentido em cada item.</p>
+  <div class="grp qb"><h3 style="color:var(--b)">Gosto e não faço — o que me impede?</h3><p>Sobre cada coisa que você gosta mas não está fazendo.</p><div id="dB"></div></div>
+  <div class="grp qc"><h3 style="color:var(--c)">Não gosto e faço — por que continuo fazendo?</h3><p>Sobre cada coisa que custa e mesmo assim acontece.</p><div id="dC"></div></div>
+  <div class="grp qd"><h3 style="color:var(--d)">Não gosto e não faço — isso é escolha ou fuga?</h3><p>Nem todo "não faço" é limite saudável. Alguns são evitação que cobra depois.</p><div id="dD"></div></div>
+</div></section>
+
+<section class="band sec read"><div class="wrap">
+  <h2>Quem sou eu, a partir daqui</h2>
+  <p class="lead">Não tem resposta certa e não precisa responder tudo de uma vez. Escolhe as perguntas que te chamarem e escreve do jeito que vier. Se travar, tudo bem: travar também é resposta, e dá pra voltar depois.</p>
+  <div class="rf">
+    <div class="rq"><h3>O que o que eu gosto tem em comum?</h3><p>Olha pro "gosto e faço". Tem calma? Movimento? Gente? Algo que é só seu? O que essas coisas te dão?</p><textarea data-r="1" aria-label="O que o que eu gosto tem em comum?"></textarea></div>
+    <div class="rq"><h3>A última vez que fiz algo só porque eu quis</h3><p>Sem precisar, sem ninguém pedir. O que foi? Como você se sentiu durante e depois?</p><textarea data-r="2" aria-label="A última vez que fiz algo só porque eu quis"></textarea></div>
+    <div class="rq"><h3>Se ninguém precisasse de mim por uma semana…</h3><p>Nenhum pedido, nenhuma obrigação. O que você faria com esses dias?</p><textarea data-r="3" aria-label="Se ninguém precisasse de mim por uma semana…"></textarea></div>
+    <div class="rq"><h3>Algo que eu gostava e deixei pelo caminho</h3><p>Pode ser da infância, da adolescência ou de pouco tempo atrás. O que fez você parar?</p><textarea data-r="4" aria-label="Algo que eu gostava e deixei pelo caminho"></textarea></div>
+    <div class="rq"><h3>Como eu decido quando digo sim</h3><p>Pensa no "não gosto e faço". O que te faz aceitar? Como você se sente quando aceita sem querer, no corpo e depois?</p><textarea data-r="5" aria-label="Como eu decido quando digo sim"></textarea></div>
+    <div class="rq"><h3>Limites que eu já sei sustentar</h3><p>Olha pro "não gosto e não faço". O que torna esses limites possíveis? O que falta pra outros ficarem assim também?</p><textarea data-r="6" aria-label="Limites que eu já sei sustentar"></textarea></div>
+    <div class="rq k"><h3>Eu sou alguém que…</h3><p>Completa com três frases. Não o que você deveria ser: o que você já é, mesmo que ainda pouco.</p><textarea data-r="7" aria-label="Eu sou alguém que"></textarea></div>
+  </div>
+</div></section>
+
+<section class="band sec"><div class="wrap">
+  <h2>Um passo, não uma revolução</h2>
+  <p class="lead">Escolhe só um item de cada lado. Pequeno o bastante pra caber na semana que vem.</p>
+  <div class="pair">
+    <div class="box qb"><h3>Trazer pra perto</h3><select id="pB" aria-label="Item de gosto e não faço"></select><textarea id="tB" placeholder="Qual a menor versão disso que cabe nesta semana? Quando, onde, quanto tempo?"></textarea></div>
+    <div class="box qc"><h3>Reduzir, delegar ou renegociar</h3><select id="pC" aria-label="Item de não gosto e faço"></select><textarea id="tC" placeholder="Dá pra fazer menos, pedir ajuda, mudar o jeito ou só parar? Que conversa isso pede?"></textarea></div>
+  </div>
+  <p class="lead" id="leadEnd" style="margin-top:22px">Quando terminar, clica em <b>Salvar documento em PDF</b>. Na janela que abrir, escolhe <b>Salvar como PDF</b> e guarda o arquivo.</p>
+  <div class="bar"><button class="btn p" id="pdf">Salvar documento em PDF</button><button class="btn" id="rs">Zerar</button><span id="msg" role="status"></span></div>
+  <textarea id="out" readonly="" aria-label="Resumo para copiar"></textarea>
+</div></section>
+
+<footer class="cred"><b>Material feito por Brenda Marinello</b> · Psicóloga · CRP 08/23975 · <a href="https://www.instagram.com/brendamarinello/" target="_blank" rel="noopener">@brendamarinello</a></footer>
+<div id="doc"></div>
+<script>
+{
+const MODE='paciente';
+const SRC=(()=>{const c=document.documentElement.cloneNode(true);c.querySelectorAll('script').forEach(x=>{if(!x.textContent.includes('function genFile'))x.remove()});return '<!DOCTYPE html>\n'+c.outerHTML})();
+const KEY='gostoefaco-supervisao-v1';
+const SEED={"tags":{},"r":{},"pB":"","pC":"","tB":"","tC":"","a":[],"b":[],"c":[],"d":[]};
+const B_OPT=['Falta de tempo','Cansaço','Culpa / não me permito','Medo / insegurança','Os outros vêm primeiro','Dinheiro','Não priorizo','Não sei por onde começar'];
+const C_OPT=['Obrigação real','Dinheiro / trabalho','Culpa se não fizer','Medo de decepcionar','Ninguém mais faz','Tem que ser bem feito, então eu faço','Hábito / piloto automático','Me traz algo bom depois','Pra ajudar alguém','Pra agradar / não decepcionar'];
+const D_OPT=['Escolha consciente','Evitação / fuga','Não sei'];
+const blank=()=>Object.assign({tags:{},r:{},pB:'',pC:'',tB:'',tC:''},JSON.parse(JSON.stringify(SEED)));
+let S=blank();
+try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9);
+const $=s=>document.querySelector(s);
+
+function renderLists(){
+  document.querySelectorAll('.q').forEach(q=>{
+    const k=q.dataset.q,ul=q.querySelector('ul');
+    ul.innerHTML=S[k].length?S[k].map(it=>`<li><span>${esc(it.t)}</span><button data-del="${k}:${it.id}" aria-label="Remover ${esc(it.t)}">×</button></li>`).join(''):'<li style="border:0;background:none;color:var(--mute);font-style:italic">Nada ainda.</li>';
+  });
+}
+function chipRow(k,it,opts){
+  const sel=S.tags[it.id]||[];
+  return `<div class="it q${k}"><b>${esc(it.t)}</b><div class="chips">${opts.map(o=>`<button aria-pressed="${sel.includes(o)}" data-tag="${it.id}" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div></div>`;
+}
+function renderDeep(){
+  const em='<p class="none">Nada nesse quadrante ainda.</p>';
+  $('#dB').innerHTML=S.b.length?S.b.map(it=>chipRow('b',it,B_OPT)).join(''):em;
+  $('#dC').innerHTML=S.c.length?S.c.map(it=>chipRow('c',it,C_OPT)).join(''):em;
+  $('#dD').innerHTML=S.d.length?S.d.map(it=>chipRow('d',it,D_OPT)).join(''):em;
+}
+function renderRef(){S.r=S.r||{};document.querySelectorAll('[data-r]').forEach(t=>{t.value=S.r[t.dataset.r]||''})}
+function renderAct(){
+  const opt=(k,v)=>`<option value="">Escolhe um item…</option>`+S[k].map(i=>`<option value="${i.id}"${i.id===v?' selected':''}>${esc(i.t)}</option>`).join('');
+  $('#pB').innerHTML=opt('b',S.pB);$('#pC').innerHTML=opt('c',S.pC);
+  $('#tB').value=S.tB;$('#tC').value=S.tC;
+}
+function steps(){
+  const tagged=Object.values(S.tags).some(v=>v.length),wrote=Object.values(S.r||{}).some(v=>v&&v.trim());
+  const sp=document.querySelectorAll('#steps span');sp[0].classList.toggle('on',!tagged&&!wrote);sp[1].classList.toggle('on',tagged&&!wrote);sp[2].classList.toggle('on',wrote);
+}
+function all(){{const nm=document.getElementById('nome');if(nm)nm.value=S.nome||''}renderLists();renderDeep();renderRef();renderAct();steps()}
+
+document.querySelectorAll('[data-r]').forEach(t=>t.addEventListener('input',()=>{S.r=S.r||{};S.r[t.dataset.r]=t.value;save();steps()}));
+document.querySelectorAll('.q form').forEach(f=>f.addEventListener('submit',e=>{
+  e.preventDefault();const inp=f.querySelector('input'),v=inp.value.trim();if(!v)return;
+  S[f.closest('.q').dataset.q].push({id:uid(),t:v});inp.value='';save();all();inp.focus();
+}));
+document.addEventListener('click',e=>{
+  const d=e.target.closest('[data-del]');
+  if(d){const[k,id]=d.dataset.del.split(':');S[k]=S[k].filter(i=>i.id!==id);delete S.tags[id];save();all();return}
+  const t=e.target.closest('[data-tag]');
+  if(t){const id=t.dataset.tag,v=t.dataset.v,arr=S.tags[id]||(S.tags[id]=[]);const i=arr.indexOf(v);i<0?arr.push(v):arr.splice(i,1);
+    if(D_OPT.includes(v)&&i<0)S.tags[id]=[v];save();renderDeep();steps()}
+});
+['pB','pC'].forEach(id=>$('#'+id).addEventListener('change',e=>{S[id]=e.target.value;save()}));
+['tB','tC'].forEach(id=>$('#'+id).addEventListener('input',e=>{S[id]=e.target.value;save()}));
+function summary(){
+  const ln=(k,l)=>`${l}\n`+(S[k].length?S[k].map(i=>`- ${i.t}${(S.tags[i.id]||[]).length?' ('+S.tags[i.id].join(', ')+')':''}`).join('\n'):'- (vazio)');
+  const g=(k,id)=>(S[k].find(i=>i.id===S[id])||{}).t||'—';
+  const ins=[...document.querySelectorAll('.rq')].map(c=>{const v=c.querySelector('textarea').value.trim();return v?'• '+c.querySelector('h3').textContent+'\n'+v:''}).filter(Boolean).join('\n\n')||'(sem respostas ainda)';
+  const txt=[ln('a','GOSTO E FAÇO'),ln('b','GOSTO E NÃO FAÇO'),ln('c','NÃO GOSTO E FAÇO'),ln('d','NÃO GOSTO E NÃO FAÇO'),'QUEM SOU EU\n'+ins,`PASSO\nTrazer pra perto: ${g('b','pB')} — ${S.tB||''}\nReduzir/delegar: ${g('c','pC')} — ${S.tC||''}`].join('\n\n');
+  return txt}
+
+async function genFile(){
+  const inF=(()=>{try{return window.self!==window.top}catch(e){return true}})();
+  const st=JSON.stringify(S).replace(/</g,'\\u003c');
+  let h=SRC.replace(/const SEED=\{[^\n]*\};/,'const SEED='+st+';').replace(/const KEY='[^']*';/,"const KEY='quadrantes-p-"+uid()+"';").replace("const MODE='terapeuta';","const MODE='paciente';");
+  const nm=(S.nome||'paciente').replace(/[^\p{L}\p{N} _-]/gu,'').trim()||'paciente';
+  const fn='Gosto e faco - '+nm+'.html';
+  if(inF){try{const d=window.claude&&await window.claude.use('downloads');if(!d)throw 0;await d.save({filename:fn,data:h});$('#gmsg').textContent='Arquivo salvo. Manda pro paciente no WhatsApp e depois clica em Zerar.'}catch(e){$('#gmsg').textContent='Não deu pra salvar o arquivo aqui. Tenta de novo, ou usa o modelo baixado no computador.'}return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([h],{type:'text/html'}));a.download=fn;document.body.appendChild(a);a.click();a.remove();
+  $('#gmsg').textContent='Arquivo gerado na sua pasta Downloads. Manda pro paciente no WhatsApp e depois clica em Zerar.';
+}
+document.getElementById('gen').addEventListener('click',genFile);
+if(MODE==='paciente'){document.querySelectorAll('.tonly').forEach(e=>e.style.display='none');const H=document.querySelector('.hint');if(H)H.textContent='O que você escrever fica salvo neste computador. Pode fechar e voltar depois.'}
+const R=[['#rs','Zerar'],['#rs2','Zerar pra novo paciente']];function buildDoc(){
+ const d=new Date().toLocaleDateString('pt-BR');
+ const Q=[['a','Gosto e faço'],['b','Gosto e não faço'],['c','Não gosto e faço'],['d','Não gosto e não faço']];
+ const quad=Q.map(([k,l])=>`<div class="dq"><h3>${l}</h3><ul>${S[k].length?S[k].map(i=>`<li>${esc(i.t)}${(S.tags[i.id]||[]).length?`<span> — ${esc(S.tags[i.id].join(', '))}</span>`:''}</li>`).join(''):'<li><i>vazio</i></li>'}</ul></div>`).join('');
+ const ref=[...document.querySelectorAll('.rq')].map(c=>{const v=c.querySelector('textarea').value.trim();return `<div class="dr"><h4>${esc(c.querySelector('h3').textContent)}</h4><p>${v?esc(v).replace(/\n/g,'<br>'):'<i>sem resposta</i>'}</p></div>`}).join('');
+ const g=(k,id)=>(S[k].find(i=>i.id===S[id])||{}).t||'—';
+ $('#doc').innerHTML=`<h1>Gosto e faço</h1><p class="meta">${S.nome?esc(S.nome)+' · ':''}${d}</p><div class="dg">${quad}</div><h2>Quem sou eu, a partir daqui</h2>${ref}<h2>Um passo</h2><p><b>Trazer pra perto:</b> ${esc(g('b','pB'))}${S.tB?' — '+esc(S.tB):''}</p><p><b>Reduzir, delegar ou renegociar:</b> ${esc(g('c','pC'))}${S.tC?' — '+esc(S.tC):''}</p><p class="dcred">Material feito por Brenda Marinello · Psicóloga · CRP 08/23975 · @brendamarinello</p>`;
+}
+document.getElementById('nome').addEventListener('input',e=>{S.nome=e.target.value;save()});
+const inFrame=(()=>{try{return window.self!==window.top}catch(e){return true}})();
+document.getElementById('pdf').addEventListener('click',()=>{
+  buildDoc();
+  if(false){(async()=>{try{const d=window.claude&&await window.claude.use('downloads');if(!d)throw 0;const html='<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Gosto e faco respondido</title><style>body{font:11.5pt/1.5 Arial,sans-serif;color:#111;max-width:820px;margin:24px auto;padding:0 16px}h1{font:600 24pt/1.1 Georgia,serif;margin:0 0 4px}.meta{color:#555;margin:0 0 18px}h2{font:600 15pt/1.2 Georgia,serif;margin:20px 0 8px}h3{font:600 12.5pt/1.2 Georgia,serif;margin:0 0 6px}h4{font-size:11.5pt;margin:0 0 2px}.dg{display:grid;grid-template-columns:1fr 1fr;gap:10px}.dg.c3{grid-template-columns:1fr 1fr 1fr}.dq{border:1px solid #ccc;border-radius:8px;padding:10px 12px}ul{margin:0;padding-left:18px}li span{color:#555}.dr{margin-bottom:10px}.dr p{margin:0}i{color:#777}@media(max-width:600px){.dg,.dg.c3{grid-template-columns:1fr}}</style></head><body>'+$('#doc').innerHTML+'</body></html>';const nm=(S.nome||'').replace(/[^\p{L}\p{N} _-]/gu,'').trim();await d.save({filename:'Gosto e faco respondido'+(nm?' - '+nm:'')+'.html',data:html});$('#msg').textContent='Documento salvo. Agora manda esse arquivo pra Brenda no WhatsApp.'}catch(e){$('#msg').textContent='Não deu pra salvar o documento aqui. Usa o botão verde do WhatsApp.'}})();return}
+  try{window.print();$('#msg').textContent='Na janela que abriu, escolha "Salvar como PDF".'}catch(e){$('#msg').textContent='Não deu pra abrir a impressão neste navegador.'}
+});
+window.addEventListener('beforeprint',buildDoc);
+let armed=null,tm;
+const disarm=()=>{armed=null;R.forEach(([id,l])=>$(id).textContent=l)};
+R.forEach(([id])=>$(id).addEventListener('click',()=>{
+  if(armed!==id){disarm();armed=id;$(id).textContent='Clica de novo pra apagar tudo';clearTimeout(tm);tm=setTimeout(disarm,4000);return}
+  S=blank();save();disarm();$('#out').style.display='none';$('#msg').textContent='Tudo zerado.';all();window.scrollTo({top:0,behavior:'smooth'});
+}));
+all();
+}
+</script></body></html>
