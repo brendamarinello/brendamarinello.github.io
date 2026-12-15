@@ -45,6 +45,11 @@ header nav .on{border-bottom:1px solid var(--gold)}
 .tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .tabs .zerar{margin-left:auto;border:0;padding:0 4px;font-size:13px;color:var(--soft);text-decoration:underline;text-underline-offset:3px}
 .tabs .zerar[hidden]{display:none}
+.ano{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:16px}
+.ano[hidden]{display:none}
+.ano .lbl{font-size:13px;color:var(--soft)}
+.ano button{font:500 14px Inter,sans-serif;min-height:40px;padding:0 16px;border:1px solid #c8bba5;background:var(--field);color:var(--ink);cursor:pointer}
+.ano button[aria-pressed=true]{border:2px solid var(--ink);padding:0 15px;background:#fff;font-weight:600}
 @media(max-width:650px){header{padding:18px 6%}.band{padding-inline:6%}}
 </style>
 <header>
@@ -60,9 +65,11 @@ header nav .on{border-bottom:1px solid var(--gold)}
     <button role="tab" id="b-dicas" aria-selected="false" data-t="dicas">Dicas</button>
     <button type="button" class="zerar" id="zerar">Zerar simulação</button>
   </div>
+  <div class="ano" id="anoSel" role="group" aria-label="Ano de referência"><span class="lbl">Ano de referência</span><button type="button" data-ano="2026" aria-pressed="true">2026</button><button type="button" data-ano="2027" aria-pressed="false">2027</button></div>
 </div></section>
 
 <div id="t-calc">
+<div id="calc2026">
 <style>
 .price{border-top:1px solid var(--line)}
 .price .wrap,.split .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:start}
@@ -210,6 +217,176 @@ header nav .on{border-bottom:1px solid var(--gold)}
   </details>
 </div></section>
 </div>
+<div id="ano2027" hidden>
+<style>
+.aviso{border-top:1px solid var(--line)}
+.aviso .box{background:var(--ink);color:var(--bg);padding:clamp(22px,3.2vw,36px);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 28px;align-items:center}
+.aviso .small{color:#d2bc8e}
+.aviso h2{font-size:clamp(30px,3.8vw,46px);margin:8px 0 8px}
+.aviso p{margin:0;font-size:15px;opacity:.85;max-width:62ch}
+.aviso .atual{margin-top:12px;font-size:12px;opacity:.6}
+.aviso button{font:500 15px Inter,sans-serif;min-height:44px;padding:0 20px;border:1px solid #d2bc8e;background:transparent;color:var(--bg);cursor:pointer}
+@media(max-width:700px){.aviso .box{grid-template-columns:minmax(0,1fr)}.aviso button{justify-self:start}}
+.rt{background:var(--sand)}
+.rt h2{font-size:clamp(34px,4.4vw,54px);margin:10px 0 14px}
+.rt .lead{font-size:17px;color:var(--soft);max-width:60ch;margin:0}
+.legenda{display:flex;flex-wrap:wrap;gap:8px 16px;margin:18px 0 0;font-size:13px;color:var(--soft);align-items:center}
+.tag{display:inline-block;font:600 10.5px Inter,sans-serif;letter-spacing:1px;text-transform:uppercase;padding:3px 7px;border:1px solid;white-space:nowrap;vertical-align:1px}
+.tag.ok{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tag.reg{color:var(--gold);border-color:var(--gold);background:var(--bg)}
+.tag.est{color:var(--soft);border-color:#c8bba5;background:var(--bg)}
+.faq{margin-top:28px;max-width:860px}
+.faq details{background:var(--bg);border:1px solid var(--line);margin-top:10px}
+.faq summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:56px;padding:12px 20px;font:500 clamp(21px,2.4vw,25px)/1.2 "Cormorant Garamond",Georgia,serif}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font:400 24px Inter,sans-serif;color:var(--gold);flex:none}
+.faq details[open] summary::after{content:"–"}
+.faq .ans{padding:0 20px 18px;font-size:15px}
+.faq .ans p{margin:0 0 10px;color:var(--ink)}
+.faq .ans ul{margin:0 0 10px;padding-left:0;list-style:none}
+.faq .ans li{margin:0;padding:9px 0;border-top:1px solid var(--line)}
+.faq .ans li:first-child{border-top:0}
+.faq .ans li .tag{margin-right:8px}
+.faq .ans .dica{font-size:14px;color:var(--soft);margin:6px 0 0}
+.faq a,.fontes a{color:var(--gold);border-bottom:1px solid var(--gold)}
+.fontes{margin-top:34px;max-width:860px;font-size:14px;color:var(--soft)}
+.fontes h3{font-size:26px;color:var(--ink);margin:0 0 8px}
+.fontes ol{margin:8px 0 0;padding-left:20px}.fontes li{margin:6px 0}
+.fontes .data{margin:14px 0 0;font-size:13px}
+</style>
+<section class="band aviso"><div class="wrap">
+  <div class="box">
+    <div>
+      <div class="small">Calculadora 2027</div>
+      <h2>Em atualização</h2>
+      <p>A calculadora de 2027 está sendo adaptada às novas regras tributárias. Enquanto isso, você pode utilizar a versão de 2026 e entender, abaixo, o que muda para você.</p>
+      <p class="atual">Informações tributárias atualizadas em 14/12/2026.</p>
+    </div>
+    <button type="button" class="ir2026">Usar a calculadora de 2026</button>
+  </div>
+</div></section>
+
+<section class="band rt"><div class="wrap">
+  <div class="small">Reforma tributária</div>
+  <h2>Reforma tributária: o que muda para você?</h2>
+  <p class="lead">Respostas curtas, sem contabilês. Toque em uma pergunta para abrir.</p>
+  <div class="legenda">
+    <span><span class="tag ok">Confirmado</span> já está na lei ou em norma oficial</span>
+    <span><span class="tag reg">Em definição</span> ainda depende de regulamentação</span>
+    <span><span class="tag est">Estimativa</span> conta nossa, para ter uma ideia</span>
+  </div>
+
+  <div class="faq">
+    <details>
+      <summary>Vou precisar abrir um CNPJ?</summary>
+      <div class="ans">
+        <p>Você não precisa abrir empresa. Mas quem atende pelo CPF provavelmente vai precisar de um cadastro novo, o CNPJ técnico.</p>
+        <ul>
+          <li><span class="tag ok">Confirmado</span>A partir de 1º de janeiro de 2027, quem trabalha por conta própria e é contribuinte dos novos impostos (CBS e IBS) precisa se inscrever no CNPJ como pessoa física.</li>
+          <li><span class="tag ok">Confirmado</span>Fica de fora o nanoempreendedor: quem fatura menos de R$ 55 mil no ano em 2027. Mas essa dispensa só vale para ocupações permitidas ao MEI, e a psicologia não está nessa lista.</li>
+          <li><span class="tag reg">Em definição</span>O CFP lembra que o enquadramento depende da situação de cada profissional e acompanha a regulamentação junto à Receita.</li>
+          <li><span class="tag ok">Confirmado</span>Se você já tem empresa (CNPJ no Simples), nada muda nesse ponto.</li>
+        </ul>
+        <p class="dica">Tire a dúvida no teste oficial da Receita, com 5 perguntas: <a href="https://www.gov.br/receitafederal/pt-br/acesso-a-informacao/acoes-e-programas/programas-e-atividades/cnpj-da-pessoa-fisica" target="_blank" rel="noopener">Preciso de CNPJ?</a></p>
+      </div>
+    </details>
+
+    <details>
+      <summary>O que é o CNPJ técnico?</summary>
+      <div class="ans">
+        <p>É um cadastro da pessoa física na Receita, para identificar a sua atividade e permitir a emissão de nota fiscal.</p>
+        <ul>
+          <li><span class="tag ok">Confirmado</span>Não transforma você em empresa, não substitui o CPF e não é MEI.</li>
+          <li><span class="tag ok">Confirmado</span>Não substitui o registro de pessoa jurídica no CRP. São coisas diferentes.</li>
+          <li><span class="tag ok">Confirmado</span>O pedido é feito no aplicativo “CNPJ Pessoa Física com Atividade Econômica”, no Portal de Serviços da Receita, com a conta gov.br.</li>
+          <li><span class="tag reg">Em definição</span>O sistema está sendo implantado em etapas. Algumas funções ainda vão chegar.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details>
+      <summary>O que são IBS e CBS?</summary>
+      <div class="ans">
+        <p>São os dois novos impostos sobre o consumo, que vão substituir aos poucos os atuais.</p>
+        <ul>
+          <li><span class="tag ok">Confirmado</span>A CBS é federal e substitui o PIS e a Cofins. O IBS é de estados e municípios e vai substituir o ICMS e o ISS.</li>
+          <li><span class="tag ok">Confirmado</span>Em 2027, a CBS passa a ser cobrada e o PIS e a Cofins acabam. O IBS começa em teste, com 0,1%.</li>
+          <li><span class="tag ok">Confirmado</span>A alíquota de referência da CBS em 2027 é de 10,5%, aprovada pelo Senado. Na prática, a cobrança fica em 10,4% por causa do teste do IBS.</li>
+          <li><span class="tag ok">Confirmado</span>O ISS continua. Ele diminui aos poucos de 2029 a 2032 e acaba em 2033.</li>
+          <li><span class="tag reg">Em definição</span>A alíquota da CBS é revista todo ano. A de 2028 ainda vai ser calculada.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details>
+      <summary>Vou pagar mais impostos?</summary>
+      <div class="ans">
+        <p>Depende de como você trabalha.</p>
+        <ul>
+          <li><span class="tag est">Estimativa</span><b>Pelo CPF:</b> provavelmente sim. Além do INSS e do carnê-leão, entra a CBS. Com o desconto de 60% da saúde, ela fica perto de 4% do que você cobra.</li>
+          <li><span class="tag reg">Em definição</span>Compras com nota fiscal de empresas, como o aluguel da sala, podem gerar créditos e diminuir esse valor. As regras do dia a dia para a pessoa física ainda estão sendo detalhadas.</li>
+          <li><span class="tag est">Estimativa</span><b>Com CNPJ no Simples:</b> a CBS e o IBS entram na mesma guia (DAS), no lugar do PIS e da Cofins. Para quem atende pacientes, a carga não deve mudar muito.</li>
+          <li><span class="tag ok">Confirmado</span><b>Imposto de renda:</b> a reforma do consumo não muda o imposto de renda. Ele segue as regras de 2026.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details>
+      <summary>O que muda para quem trabalha como pessoa física?</summary>
+      <div class="ans">
+        <ul>
+          <li><span class="tag ok">Confirmado</span>Inscrição no CNPJ técnico e emissão de nota fiscal eletrônica a partir de 1º de janeiro de 2027, no lugar do recibo.</li>
+          <li><span class="tag ok">Confirmado</span>Você continua pessoa física: carnê-leão e INSS de autônomo seguem como hoje.</li>
+          <li><span class="tag ok">Confirmado</span>Entra a CBS sobre o que você recebe, com o desconto de 60% da saúde. O ISS continua.</li>
+          <li><span class="tag reg">Em definição</span>Como apurar e pagar a CBS no dia a dia ainda está sendo implantado pela Receita.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details>
+      <summary>O que muda para quem trabalha como pessoa jurídica?</summary>
+      <div class="ans">
+        <ul>
+          <li><span class="tag ok">Confirmado</span>O Simples Nacional continua e ninguém é obrigado a sair dele.</li>
+          <li><span class="tag ok">Confirmado</span>A partir de 2027, a guia do Simples (DAS) passa a incluir a CBS e o IBS.</li>
+          <li><span class="tag ok">Confirmado</span>Existe a opção de pagar a CBS e o IBS fora do DAS (o “Simples híbrido”), sem sair do Simples. A escolha é feita em setembro, para o 1º semestre, ou em março, para o 2º semestre.</li>
+          <li><span class="tag est">Estimativa</span>O híbrido costuma fazer mais sentido para quem atende empresas. Para quem atende pacientes, em geral o DAS de sempre é mais simples. Converse com seu contador.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details>
+      <summary>Quais mudanças afetam os psicólogos?</summary>
+      <div class="ans">
+        <ul>
+          <li><span class="tag ok">Confirmado</span>“Serviços de psicologia” estão na lista de saúde com 60% de desconto na CBS e no IBS (Lei Complementar 214/2025, Anexo III, item 17). Vale para pessoa física e para empresa.</li>
+          <li><span class="tag ok">Confirmado</span>Como a psicologia não é ocupação do MEI, o psicólogo não entra como nanoempreendedor. Por isso, quem atende pelo CPF tende a precisar do CNPJ técnico, qualquer que seja o faturamento.</li>
+          <li><span class="tag ok">Confirmado</span>O registro de pessoa jurídica no CRP continua igual.</li>
+          <li><span class="tag reg">Em definição</span>O CFP acompanha a implantação com a Receita e o Comitê Gestor do IBS e pode publicar novas orientações.</li>
+        </ul>
+        <p class="dica">Para agora: faça o teste “Preciso de CNPJ?” da Receita e converse com seu contador antes de janeiro.</p>
+      </div>
+    </details>
+  </div>
+
+  <div class="fontes">
+    <h3>Fontes oficiais</h3>
+    <ol>
+      <li><a href="https://www.gov.br/receitafederal/pt-br/acesso-a-informacao/acoes-e-programas/programas-e-atividades/cnpj-da-pessoa-fisica" target="_blank" rel="noopener">Receita Federal: CNPJ da Pessoa Física e teste “Preciso de CNPJ?”</a></li>
+      <li><a href="https://www.gov.br/receitafederal/pt-br/acesso-a-informacao/acoes-e-programas/programas-e-atividades/cnpj-da-pessoa-fisica/cnpj_para_pessoas_fisicas_guia_perguntas_respostas_1.2.pdf" target="_blank" rel="noopener">Receita Federal: Guia CNPJ para Pessoas Físicas, versão 1.2 (dezembro de 2026)</a></li>
+      <li><a href="https://site.cfp.org.br/cfp-orienta-psicologas-e-psicologos-sobre-a-nova-inscricao-para-pessoas-fisicas/" target="_blank" rel="noopener">CFP: orientação sobre a nova inscrição para pessoas físicas (30/11/2026)</a></li>
+      <li><a href="https://site.cfp.org.br/profissionais-da-psicologia-e-a-reforma-tributaria/" target="_blank" rel="noopener">CFP: Profissionais da Psicologia e a Reforma Tributária</a></li>
+      <li><a href="https://legis.senado.leg.br/norma/40180341/publicacao/40180900" target="_blank" rel="noopener">Lei Complementar 214/2025, Anexo III (serviços de saúde com redução de 60%)</a></li>
+      <li><a href="https://www12.senado.leg.br/noticias/materias/2026/12/09/senado-fixa-em-10-5-a-aliquota-de-referencia-da-cbs-novo-tributo-para-2027" target="_blank" rel="noopener">Senado: alíquota de referência da CBS de 10,5% para 2027 (09/12/2026)</a></li>
+      <li><a href="https://agenciagov.ebc.com.br/noticias/202611/reforma-tributaria-entenda-as-regras-que-passam-a-valer-a-partir-de-2027-1" target="_blank" rel="noopener">Agência Gov: regras que passam a valer em 2027 (26/11/2026)</a></li>
+      <li><a href="https://www8.receita.fazenda.gov.br/simplesnacional/arquivos/manual/perguntaosn.pdf" target="_blank" rel="noopener">Simples Nacional: Perguntas e Respostas (IBS e CBS a partir de 2027)</a></li>
+      <li><a href="https://www8.receita.fazenda.gov.br/SimplesNacional/Arquivos/manual/Manual%20op%C3%A7%C3%A3o%20regime%20regular%20IBS%20e%20CBS%20no%20Simples%20Nacional.pdf" target="_blank" rel="noopener">Simples Nacional: manual da opção por pagar IBS e CBS fora do DAS (01/09/2026)</a></li>
+    </ol>
+    <p class="data">Atualizado em 14 de dezembro de 2026. Conteúdo educativo: as regras podem mudar com novas normas. Confirme com seu contador.</p>
+  </div>
+</div></section>
+</div>
+</div>
 <div id="t-dicas" hidden>
 <style>
 .tips{border-top:1px solid var(--line)}
@@ -261,7 +438,11 @@ const RESERVA_SUGERIDA=10;
 let guarda=RESERVA_SUGERIDA,ver='cpf';
 try{['quantoMeu','quantoMeu2','quantoMeu3'].forEach(k=>localStorage.removeItem(k))}catch(e){}
 
-/* ===== Regras de 2026 ===== */
+/* ===== Regras por ano =====
+   Cada ano é um bloco independente que devolve {ano, CONTADOR, tribCPF, tribCNPJ}.
+   O resto da calculadora só usa R (as regras do ano escolhido).
+   Para 2027: criar REGRAS_2027 no mesmo formato e trocar null em REGRAS. 2026 não precisa ser tocado. */
+const REGRAS_2026=(()=>{
 const SM=1621,TETO=8475.55,DESC_SIMPL=607.20,CONTADOR=350,LIM_LUCRO=50000;
 /* IR mensal: tabela progressiva sobre a base + redução da Lei 15.270/2025 sobre o rendimento bruto */
 function ir(base,bruto){
@@ -294,15 +475,20 @@ function tribCNPJ(f,cus,cam){
   const lucro=f-das-cus-CONTADOR-pl;
   return das+inss+irpl+(lucro>LIM_LUCRO?lucro*.1:0);
 }
+return {ano:2026,CONTADOR,tribCPF,tribCNPJ};
+})();
+/* const REGRAS_2027=(()=>{ ... CBS/IBS, nanoempreendedor etc. ... return {ano:2027,CONTADOR,tribCPF,tribCNPJ}; })(); */
+const REGRAS={2026:REGRAS_2026,2027:null}; /* null = calculadora em atualização */
+let ano=2026,R=REGRAS[2026];
 /* a mesma divisão serve para o preço e para a seção 02 */
 function divide(f,cus,g,modo){
-  const imp=modo==='cpf'?tribCPF(f,cus):tribCNPJ(f,cus,modo);
-  const desp=f>0?cus+(modo==='cpf'?0:CONTADOR):0,col=f*g/100;
+  const imp=modo==='cpf'?R.tribCPF(f,cus):R.tribCNPJ(f,cus,modo);
+  const desp=f>0?cus+(modo==='cpf'?0:R.CONTADOR):0,col=f*g/100;
   return {f,imp,desp,col,livre:f-imp-desp-col};
 }
 /* faturamento mensal em que sobra exatamente o valor livre desejado */
 function faturamento(sal,cus,g,modo){
-  let lo=0,hi=Math.max(2000,(sal+cus+CONTADOR)*2);
+  let lo=0,hi=Math.max(2000,(sal+cus+R.CONTADOR)*2);
   while(divide(hi,cus,g,modo).livre<sal&&hi<1e9)hi*=2;
   for(let i=0;i<80;i++){const m=(lo+hi)/2;divide(m,cus,g,modo).livre<sal?lo=m:hi=m}
   return hi;
@@ -325,7 +511,7 @@ function calc(){
   $('pCnpj').textContent=faixa?brl(lo)+' a '+brl(hi):brl(lo);
   $('fCnpj').textContent='Faturamento: '+brl(fCnpj)+(faixa?' a '+brl(Math.max(fa,fb)):'')+' por mês';
   $('faixaNota').hidden=!faixa;
-  const iCpf=tribCPF(fCpf,cus),ia=tribCNPJ(fa,cus,'a'),ib=tribCNPJ(fb,cus,'b'),iLo=Math.min(ia,ib),iHi=Math.max(ia,ib);
+  const iCpf=R.tribCPF(fCpf,cus),ia=R.tribCNPJ(fa,cus,'a'),ib=R.tribCNPJ(fb,cus,'b'),iLo=Math.min(ia,ib),iHi=Math.max(ia,ib);
   $('iCpf').textContent='Impostos e INSS: '+brl(iCpf)+' por mês';
   $('iCnpj').textContent='Impostos e INSS: '+(faixa&&Math.round(iLo)!==Math.round(iHi)?brl(iLo)+' a '+brl(iHi):brl(iLo))+' por mês';
   $('sesMes').textContent=Math.round(n).toLocaleString('pt-BR');
@@ -357,7 +543,7 @@ const dicas=[
  ['Pense na aposentadoria','Autônomo não tem empresa contribuindo por ele. Se você não guardar, ninguém guarda.',['Converse com um contador sobre sua contribuição ao INSS.','Separe um valor mensal, mesmo pequeno, para o longo prazo.','Deixe esse valor numa conta onde você não mexe.']]
 ];
 $('tl').innerHTML=dicas.map(([t,p,st],i)=>`<article><div class="num">${i+1}</div><h3>${t}</h3><p>${p}</p><h4>Como fazer</h4><ol>${st.map(x=>`<li>${x}</li>`).join('')}</ol></article>`).join('');
-function tab(t){['calc','dicas'].forEach(k=>{$('t-'+k).hidden=k!==t;$('b-'+k).setAttribute('aria-selected',k===t)});$('zerar').hidden=t!=='calc';try{if(location.hash!=='#'+t)history.replaceState(null,'','#'+t)}catch(e){}}
+function tab(t){['calc','dicas'].forEach(k=>{$('t-'+k).hidden=k!==t;$('b-'+k).setAttribute('aria-selected',k===t)});$('zerar').hidden=t!=='calc'||!REGRAS[ano];$('anoSel').hidden=t!=='calc';try{if(location.hash!=='#'+t)history.replaceState(null,'','#'+t)}catch(e){}}
 document.querySelectorAll('.tabs button[role=tab]').forEach(b=>b.addEventListener('click',()=>tab(b.dataset.t)));
 tab(location.hash==='#dicas'?'dicas':'calc');
 addEventListener('hashchange',()=>tab(location.hash==='#dicas'?'dicas':'calc'));
@@ -365,6 +551,15 @@ addEventListener('hashchange',()=>tab(location.hash==='#dicas'?'dicas':'calc'));
 document.querySelectorAll('.vercomo').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();$('como').open=true;$('como').scrollIntoView({behavior:'smooth'})}));
 
 ids.forEach(i=>$(i).addEventListener('input',calc));
+/* ano de referência: com regras prontas mostra a calculadora; sem regras mostra o aviso e as perguntas */
+function setAno(a){
+  ano=a;document.querySelectorAll('#anoSel button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.ano===a));
+  const pronto=!!REGRAS[a];
+  $('calc2026').hidden=!pronto;$('ano2027').hidden=pronto;$('zerar').hidden=!pronto;
+  if(pronto){R=REGRAS[a];calc()}
+}
+document.querySelectorAll('#anoSel button').forEach(b=>b.addEventListener('click',()=>setAno(+b.dataset.ano)));
+document.querySelectorAll('.ir2026').forEach(b=>b.addEventListener('click',()=>{setAno(2026);scrollTo({top:0,behavior:'smooth'})}));
 function zerar(){
   ids.forEach(i=>$(i).value='');
   document.querySelector('.soma').open=false;
