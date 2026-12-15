@@ -69,33 +69,33 @@ header nav .on{border-bottom:1px solid var(--gold)}
 .price h2,.split h2{font-size:clamp(34px,4.4vw,54px);margin:10px 0 14px}
 .lead{font-size:17px;color:var(--soft);max-width:46ch;margin:0}
 .q{margin-top:22px}
-.reg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.reg button{text-align:left;font:inherit;color:var(--ink);background:var(--field);border:1px solid #c8bba5;padding:14px 16px;min-height:44px;cursor:pointer}
-.reg button b{display:block;font-weight:600;font-size:16px}
-.reg button span{display:block;font-size:13px;color:var(--soft);margin-top:2px}
-.reg button[aria-pressed=true]{border:2px solid var(--ink);padding:13px 15px;background:#fff}
 .soma{margin-top:10px;background:var(--field);border:1px solid var(--line);padding:4px 14px}
 .soma summary{cursor:pointer;min-height:40px;display:flex;align-items:center;font-size:14px;font-weight:500;color:var(--gold)}
 .sg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px;padding-bottom:14px}
 .sg label{font-size:13px;font-weight:500;margin-bottom:4px}
 .sg input[type=text]{min-height:42px;font-size:16px;padding:8px 10px}
 @media(max-width:420px){.sg{grid-template-columns:minmax(0,1fr)}}
-.regnote{font-size:14px;color:var(--soft);margin:10px 0 0;padding-left:12px;border-left:2px solid var(--gold)}
+.why2{font-size:14px;color:var(--soft);margin:0 0 10px}
+.chips{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.chips button{font:600 17px Inter,sans-serif;color:var(--ink);background:var(--field);border:1px solid #c8bba5;min-height:52px;padding:6px 4px;cursor:pointer;line-height:1.1}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+@media(max-width:480px){.chips{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .out{background:var(--ink);color:var(--bg);padding:clamp(24px,3.4vw,40px)}
 .out .small{color:#d2bc8e}
-.big{font-size:clamp(52px,8vw,88px);line-height:1;margin:10px 0 8px}
 .out .sub{font-size:14px;opacity:.8}
-.steps{margin:22px 0 0;padding:0;list-style:none}
+.out a{color:#d2bc8e;border-bottom:1px solid #d2bc8e}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;margin-top:6px}
+.duo>div{padding:6px 0 14px}
+.duo>div+div{border-left:1px solid #ffffff30;padding-left:clamp(16px,2.4vw,28px)}
+.big{font-size:clamp(40px,5.4vw,66px);line-height:1;margin:12px 0 6px}
+.big.faixa{font-size:clamp(30px,3.8vw,46px);white-space:normal}
+.duo .sub{display:block}
+.duo .fat{margin-top:12px;font-size:13px;opacity:.75}
+.steps{margin:12px 0 0;padding:0;list-style:none}
 .steps li{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:11px 0;border-top:1px solid #ffffff30;font-size:15px}
 .steps .money{font-size:24px}
-.out a{color:#d2bc8e;border-bottom:1px solid #d2bc8e}
-.cen{margin-top:18px;padding-top:14px;border-top:1px solid #ffffff30}
-.cen ul{list-style:none;margin:6px 0 0;padding:0}
-.cen li{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:7px 0;font-size:14px;opacity:.7}
-.cen li.best{opacity:1;font-weight:600}
-.cen li .money{font-size:20px}
 @media(max-width:820px){.price .wrap,.split .wrap{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:420px){.reg{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:400px){.duo{grid-template-columns:minmax(0,1fr)}.duo>div+div{border-left:0;padding-left:0;border-top:1px solid #ffffff30;padding-top:14px}}
 </style>
 <section class="band price"><div class="wrap">
   <div>
@@ -103,54 +103,49 @@ header nav .on{border-bottom:1px solid var(--gold)}
     <h2>Quanto você precisa cobrar por sessão?</h2>
     <p class="lead">Responda quatro perguntas. A conta já desconta impostos, INSS, reserva, férias, feriados e faltas.</p>
 
-    <div class="q">
-      <label>Como você recebe dos pacientes?</label>
-      <div class="reg">
-        <button type="button" data-r="cpf" aria-pressed="true"><b>No meu CPF</b><span>Não tenho empresa</span></button>
-        <button type="button" data-r="cnpj" aria-pressed="false"><b>Pela minha empresa</b><span>Tenho CNPJ no Simples</span></button>
-      </div>
-    </div>
     <div class="q"><label for="qSal">Quanto você quer ganhar por mês, livre?</label><input id="qSal" type="text" inputmode="decimal" placeholder="0" autocomplete="off"></div>
-    <div class="q"><label for="qCus">Quanto custa seu consultório por mês?</label><input id="qCus" type="text" inputmode="decimal" placeholder="0" autocomplete="off">
+    <div class="q"><label for="qCus">Quanto você gasta com o consultório por mês?</label><input id="qCus" type="text" inputmode="decimal" placeholder="0" autocomplete="off">
       <details class="soma"><summary>Não sabe? Some aqui</summary>
         <p class="note" style="margin:8px 0 10px">Coloque o valor por mês. O que é pago uma vez por ano, divida por 12.</p>
         <div class="sg" id="sg"></div>
       </details>
     </div>
     <div class="q"><label for="qSes">Quantos atendimentos por semana?</label><input id="qSes" type="text" inputmode="numeric" placeholder="0" autocomplete="off"></div>
+    <div class="q">
+      <label>Quanto guardar de reserva?</label>
+      <p class="why2">Para cobrir um mês fraco ou uma doença sem dívida. 10% é um bom começo.</p>
+      <div class="chips" role="group" aria-label="Quanto guardar de reserva">
+        <button type="button" data-g="0">0%</button>
+        <button type="button" data-g="5">5%</button>
+        <button type="button" data-g="10">10%</button>
+        <button type="button" data-g="15">15%</button>
+        <button type="button" data-g="20">20%</button>
+        <button type="button" data-g="30">30%</button>
+      </div>
+    </div>
   </div>
   <div class="out" aria-live="polite">
-    <div class="small">Cobre no mínimo</div>
-    <div class="big money" id="preco"></div>
-    <div class="sub">por sessão</div>
-    <ul class="steps" id="passos"></ul>
-    <div class="cen" id="cen" hidden></div>
-    <p class="sub" style="margin:16px 0 0">Estimativa com as regras de 2026 para psicólogos. <a href="#como" class="vercomo">Como calculamos?</a></p>
+    <div class="small">Cobre no mínimo, por sessão</div>
+    <div class="duo">
+      <div><div class="small">No CPF</div><div class="big money" id="pCpf"></div><span class="sub">por sessão</span><span class="sub fat" id="fCpf"></span></div>
+      <div><div class="small">Com CNPJ</div><div class="big money" id="pCnpj"></div><span class="sub">por sessão</span><span class="sub fat" id="fCnpj"></span></div>
+    </div>
+    <ul class="steps"><li><span>Sessões por mês, na média</span><span class="money" id="sesMes"></span></li></ul>
+    <p class="sub" id="faixaNota" style="margin:12px 0 0" hidden>No CNPJ, o valor depende de como o contador define seu pró-labore. O menor valor é o caminho mais barato.</p>
+    <p class="sub" style="margin:12px 0 0">Estimativa com as regras de 2026 para psicólogos. <a href="#como" class="vercomo">Como calculamos?</a></p>
   </div>
 </div></section>
 
 <style>
 .split{background:var(--sand)}
 .res{background:var(--bg);padding:clamp(22px,3.2vw,38px);border:1px solid var(--line)}
-.res .big{font-size:clamp(48px,7vw,76px)}
-.res .sub{font-size:14px;color:var(--soft)}
-.usando{font-size:14px;margin:14px 0 0;padding:10px 12px;background:var(--bg);border:1px solid var(--line)}
-.usando a{color:var(--gold);border-bottom:1px solid var(--gold)}
-.why2{font-size:15px;color:var(--soft);margin:0 0 12px}
-.chips{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
-.chips button{font:600 17px Inter,sans-serif;color:var(--ink);background:var(--field);border:1px solid #c8bba5;min-height:52px;padding:6px 4px;cursor:pointer;line-height:1.1}
-.chips button span{display:block;font:400 11px Inter,sans-serif;color:var(--soft)}
-.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.chips button[aria-pressed=true] span{color:#d2bc8e}
-@media(max-width:480px){.chips{grid-template-columns:repeat(3,minmax(0,1fr))}}
-.ideal{margin-top:18px;padding:16px 18px;background:var(--sand);border-left:3px solid var(--gold);font-size:15px}
-.ideal h3{font-size:24px;margin:0 0 6px}
-.ideal p{margin:6px 0 0}
-.res2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.res2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:22px;max-width:420px}
 .res2 button{text-align:left;font:inherit;color:var(--ink);background:var(--field);border:1px solid #c8bba5;padding:12px 14px;min-height:44px;cursor:pointer}
-.res2 button b{display:block;font-size:16px}.res2 button span{display:block;font-size:13px;color:var(--soft)}
+.res2 button b{display:block;font-size:16px}
 .res2 button[aria-pressed=true]{border:2px solid var(--ink);padding:11px 13px;background:#fff}
-.todo{list-style:none;margin:22px 0 0;padding:0;counter-reset:t}
+.tot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 14px;font-size:15px}
+.tot .money{font-size:32px}
+.todo{list-style:none;margin:16px 0 0;padding:0;counter-reset:t}
 .todo li{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:2px 10px;align-items:baseline;padding:14px 0;border-top:1px solid var(--line)}
 .todo li::before{grid-column:1;grid-row:1}.todo li b{grid-column:2;grid-row:1}.todo li .money{grid-column:3;grid-row:1}.todo li small{grid-column:2/4;grid-row:2}
 .todo li::before{counter-increment:t;content:counter(t);font:italic 500 28px "Cormorant Garamond",serif;color:var(--gold);line-height:1}
@@ -158,35 +153,20 @@ header nav .on{border-bottom:1px solid var(--gold)}
 .todo .money{font-size:24px}
 .todo li.me{background:var(--ink);color:var(--bg);margin-top:6px;padding:14px 12px;border:0}
 .todo li.me small{color:#d2bc8e}.todo li.me::before{color:#d2bc8e}
-.warn{margin-top:14px;padding:12px 14px;background:#f3e6d3;border-left:3px solid var(--gold);font-size:14px;display:none}
-@media(max-width:420px){.res2{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section class="band split"><div class="wrap">
   <div>
-    <div class="small">02 · Divisão do mês</div>
+    <div class="small">02 · Para onde vai o dinheiro</div>
     <h2>Nem tudo que entra é seu</h2>
-    <p class="lead">Coloque quanto recebeu no mês. A ferramenta mostra, em ordem, o que fazer com esse dinheiro.</p>
-    <div class="q"><label for="renda">Quanto entrou este mês?</label><input id="renda" type="text" inputmode="decimal" placeholder="0" autocomplete="off"></div>
-    <div class="q">
-      <label>Quanto você quer guardar de reserva?</label>
-      <p class="why2">Autônomo não tem férias pagas, 13º nem seguro-desemprego. A reserva faz esse papel: paga suas férias, cobre um mês fraco ou uma doença sem você precisar se endividar.</p>
-      <div class="chips" role="group" aria-label="Quanto guardar">
-        <button type="button" data-g="0">Nada<span>este mês</span></button>
-        <button type="button" data-g="5">5%</button>
-        <button type="button" data-g="10">10%</button>
-        <button type="button" data-g="15">15%</button>
-        <button type="button" data-g="20">20%</button>
-        <button type="button" data-g="30">30%</button>
-      </div>
-      <p class="note" style="margin:8px 0 0">Escolha o que cabe pra você agora. Qualquer valor é melhor que nada.</p>
+    <p class="lead">Veja como se divide o faturamento que você precisa ter por mês. Troque entre CPF e CNPJ para comparar.</p>
+    <div class="res2" role="group" aria-label="Ver divisão">
+      <button type="button" data-v="cpf" aria-pressed="true"><b>No CPF</b></button>
+      <button type="button" data-v="cnpj" aria-pressed="false"><b>Com CNPJ</b></button>
     </div>
-    <p class="usando" id="usando"></p>
   </div>
   <div class="res" aria-live="polite">
-    <div class="small">O que fazer com esse dinheiro</div>
+    <div class="tot"><span class="small">Faturamento necessário por mês</span><span class="money" id="fatV"></span></div>
     <ol class="todo" id="todo"></ol>
-    <div class="warn" id="warn">O que entrou não cobre imposto, consultório e reserva. Diminua a reserva este mês e reveja o valor da sessão na seção 01.</div>
-    <div class="ideal" id="ideal"></div>
   </div>
 </div></section>
 
@@ -200,23 +180,23 @@ header nav .on{border-bottom:1px solid var(--gold)}
 <section class="band como"><div class="wrap">
   <details id="como"><summary>Como calculamos?</summary>
   <div class="txt">
-    <p>Os resultados são estimativas, com as regras tributárias de 2026 aplicáveis à psicologia. As duas calculadoras usam exatamente a mesma conta.</p>
+    <p>Os resultados são estimativas, com as regras tributárias de 2026 aplicáveis à psicologia. O valor da sessão e a divisão do faturamento usam exatamente a mesma conta.</p>
 
     <h3>Valor da sessão</h3>
-    <p>Procuramos o faturamento do mês em que, depois de impostos, INSS, custos e reserva, sobra o salário que você quer. Esse faturamento é dividido pelas sessões do mês: atendimentos por semana × 44 semanas de trabalho no ano (8 semanas para férias e feriados) × 90% (1 falta a cada 10 sessões) ÷ 12. O valor é arredondado para cima, de 5 em 5 reais.</p>
-    <p>A reserva escolhida na seção 02 entra nas duas calculadoras, como percentual do que entra.</p>
+    <p>Procuramos o faturamento mensal em que, depois de impostos e contribuições, despesas e reserva, sobra o valor livre que você quer. Esse faturamento é a média dos 12 meses, então o valor livre vale para todos os meses, inclusive os de férias.</p>
+    <p>Sessões por mês = atendimentos por semana × 44 semanas de trabalho no ano (8 semanas para férias e feriados) × 90% (1 falta a cada 10 sessões) ÷ 12. Férias e faltas entram só aqui, uma vez. A reserva é separada: serve para imprevistos, como um mês fraco ou uma doença. O valor é arredondado para cima, de 5 em 5 reais.</p>
 
     <h3>No CPF (carnê-leão)</h3>
     <ul>
       <li>INSS de autônomo: 20% do que entra, com base mínima de 1 salário mínimo (R$ 1.621) e máxima no teto (R$ 8.475,55). Ou seja, de R$ 324,20 a R$ 1.695,11 por mês.</li>
       <li>Imposto de renda pela tabela progressiva mensal de 2026 (0% a 27,5%), com a redução da Lei 15.270/2025: isento até R$ 5.000 de rendimento no mês e redução parcial até R$ 7.350. Essa redução é calculada sobre o total recebido.</li>
-      <li>Da base do imposto, usamos o desconto que for maior: custos do consultório (livro-caixa) + INSS pago, ou o desconto simplificado mensal (R$ 607,20).</li>
+      <li>Da base do imposto, usamos o desconto que for maior: despesas do consultório (livro-caixa) + INSS pago, ou o desconto simplificado mensal (R$ 607,20).</li>
     </ul>
 
     <h3>Com CNPJ (Simples Nacional)</h3>
     <ul>
-      <li>Psicologia fica no Anexo V (a partir de 15,5%). Se o pró-labore for pelo menos 28% do faturamento (Fator R), passa para o Anexo III (a partir de 6%). A alíquota efetiva sobe aos poucos conforme o faturamento dos últimos 12 meses, que estimamos como 12 vezes o mês informado.</li>
-      <li>Calculamos dois caminhos e usamos o mais barato: pró-labore de 28% do faturamento (Anexo III) ou pró-labore de 1 salário mínimo (Anexo V, ou III quando o mínimo já passa de 28%).</li>
+      <li>Psicologia fica no Anexo V (a partir de 15,5%). Se o pró-labore for pelo menos 28% do faturamento (Fator R), passa para o Anexo III (a partir de 6%). A alíquota efetiva sobe aos poucos conforme o faturamento dos últimos 12 meses, que estimamos como 12 vezes o mês.</li>
+      <li>Calculamos dois caminhos: pró-labore de 28% do faturamento (Anexo III) ou pró-labore de 1 salário mínimo (Anexo V, ou III quando o mínimo já passa de 28%). Quando eles dão valores diferentes, mostramos a faixa. A divisão do faturamento usa o caminho mais barato.</li>
       <li>Sobre o pró-labore: INSS de 11% (limitado ao teto) e imposto de renda pela tabela, com desconto do INSS ou o simplificado, o que for maior.</li>
       <li>O pró-labore não é custo: ele vai para você, junto com o lucro. Só contam como custo o INSS e o imposto sobre ele.</li>
       <li>Lucro distribuído é isento até R$ 50 mil por mês. Acima disso, consideramos a retenção de 10% da Lei 15.270/2025.</li>
@@ -229,7 +209,6 @@ header nav .on{border-bottom:1px solid var(--gold)}
   </details>
 </div></section>
 </div>
-
 <div id="t-dicas" hidden>
 <style>
 .tips{border-top:1px solid var(--line)}
@@ -276,9 +255,9 @@ const brl=v=>(Math.round(v)||0).toLocaleString('pt-BR',{style:'currency',currenc
 const num=s=>{const n=parseFloat(String(s).replace(/\./g,'').replace(',','.').replace(/[^\d.-]/g,''));return isNaN(n)||n<0?0:n};
 const itens=[['cAlu','Aluguel da sala'],['cCon','Condomínio e IPTU'],['cLuz','Luz, água e internet'],['cCrp','Anuidade do CRP'],['cSis','Agenda e prontuário'],['cSup','Supervisão e cursos'],['cOut','Limpeza, materiais, outros']];
 $('sg').innerHTML=itens.map(([i,n])=>`<div><label for="${i}">${n}</label><input id="${i}" type="text" inputmode="decimal" placeholder="0" autocomplete="off"></div>`).join('');
-const ids=['renda','qSal','qCus','qSes',...itens.map(x=>x[0])];
-let reg='cpf',guarda=0;
-/* nada é guardado entre visitas: apaga simulações antigas */
+const ids=['qSal','qCus','qSes',...itens.map(x=>x[0])];
+const RESERVA_SUGERIDA=10;
+let guarda=RESERVA_SUGERIDA,ver='cpf';
 try{['quantoMeu','quantoMeu2','quantoMeu3'].forEach(k=>localStorage.removeItem(k))}catch(e){}
 
 /* ===== Regras de 2026 ===== */
@@ -298,99 +277,76 @@ function aliqEf(f,tab){const r=f*12;if(r<=0)return 0;const t=tab.find(x=>r<=x[0]
 
 /* CPF: INSS 20% (piso no mínimo, teto) + carnê-leão com livro-caixa ou desconto simplificado */
 function tribCPF(f,cus){
-  if(f<=0)return {imp:0};
+  if(f<=0)return 0;
   const inss=.2*Math.min(Math.max(f,SM),TETO);
   const ded=Math.max(Math.min(cus,f)+inss,DESC_SIMPL);
-  const irv=ir(f-ded,f);
-  return {imp:inss+irv,inss,ir:irv};
+  return inss+ir(f-ded,f);
 }
-/* CNPJ: um caminho, dado o pró-labore */
-function caminho(f,cus,pl){
+/* CNPJ: caminho 'a' = pró-labore de 28% (Fator R); caminho 'b' = pró-labore de 1 salário mínimo */
+function tribCNPJ(f,cus,cam){
+  if(f<=0)return 0;
+  const pl=cam==='a'?Math.max(.28*f,SM):SM;
   const tab=pl>=.28*f?ANEXO3:ANEXO5;
   const das=f*aliqEf(f,tab);
   const inss=.11*Math.min(pl,TETO);
   const irpl=ir(pl-Math.max(inss,DESC_SIMPL),pl);
   const lucro=f-das-cus-CONTADOR-pl;
-  const irLucro=lucro>LIM_LUCRO?lucro*.1:0;
-  return {pl,anexo:tab===ANEXO3?'III':'V',das,inss,ir:irpl+irLucro,imp:das+inss+irpl+irLucro};
+  return das+inss+irpl+(lucro>LIM_LUCRO?lucro*.1:0);
 }
-function tribCNPJ(f,cus){
-  if(f<=0)return {imp:0,pl:0,a:null,b:null};
-  const a=caminho(f,cus,Math.max(.28*f,SM)),b=caminho(f,cus,SM);
-  const best=a.imp<=b.imp?a:b;
-  return {...best,a,b,best:best===a?'a':'b'};
+/* a mesma divisão serve para o preço e para a seção 02 */
+function divide(f,cus,g,modo){
+  const imp=modo==='cpf'?tribCPF(f,cus):tribCNPJ(f,cus,modo);
+  const desp=f>0?cus+(modo==='cpf'?0:CONTADOR):0,col=f*g/100;
+  return {f,imp,desp,col,livre:f-imp-desp-col};
 }
-const tributos=(f,cus)=>reg==='cnpj'?tribCNPJ(f,cus):tribCPF(f,cus);
-const custos=cus=>cus+(reg==='cnpj'?CONTADOR:0);
-/* a mesma divisão serve para as duas calculadoras */
-function divide(f,cus,g){
-  const t=tributos(f,cus),con=f>0?custos(cus):0,col=f*g/100;
-  return {t,con,col,sal:f-t.imp-con-col};
+/* faturamento mensal em que sobra exatamente o valor livre desejado */
+function faturamento(sal,cus,g,modo){
+  let lo=0,hi=Math.max(2000,(sal+cus+CONTADOR)*2);
+  while(divide(hi,cus,g,modo).livre<sal&&hi<1e9)hi*=2;
+  for(let i=0;i<80;i++){const m=(lo+hi)/2;divide(m,cus,g,modo).livre<sal?lo=m:hi=m}
+  return hi;
 }
+const sessao=(f,n)=>f>0&&n>0?Math.ceil(f/n/5)*5:0;
 
-function preco(){
+function calc(){
   const sal=num($('qSal').value),cus=num($('qCus').value),ses=num($('qSes').value);
-  const sesMes=ses*44*.9/12;
-  let fat=0;
-  if(sesMes>0&&(sal>0||cus>0)){
-    let lo=0,hi=Math.max(2000,(sal+cus+CONTADOR)*2);
-    while(divide(hi,cus,guarda).sal<sal&&hi<1e9)hi*=2;
-    for(let i=0;i<80;i++){const m=(lo+hi)/2;divide(m,cus,guarda).sal<sal?lo=m:hi=m}
-    fat=hi;
-  }
-  const d=divide(fat,cus,guarda),imp=d.t.imp;
-  $('preco').textContent=brl(fat>0?Math.ceil(fat/sesMes/5)*5:0);
-  $('passos').innerHTML=[
-    ['Você precisa faturar por mês',brl(fat)],
-    ['Impostos e INSS por mês',brl(imp)+' <small style="font:400 13px Inter,sans-serif;opacity:.75">('+(fat?Math.round(imp/fat*100):0)+'%)</small>'],
-    ['Reserva por mês ('+guarda+'%, escolha na seção 02)',brl(d.col)],
-    ['Sessões por mês, na média',Math.round(sesMes).toLocaleString('pt-BR')]
-  ].map(([a,b])=>`<li><span>${a}</span><span class="money">${b}</span></li>`).join('');
-  const cen=$('cen');
-  cen.hidden=reg!=='cnpj';
-  if(reg==='cnpj'){
-    const t=d.t,linha=(c,txt,best)=>`<li${best?' class="best"':''}><span>${txt}${best?' ✓':''}</span><span class="money">${brl(c?c.imp:0)}</span></li>`;
-    const iguais=!t.a||t.a.pl===t.b.pl;
-    cen.innerHTML=`<div class="small">Impostos nos dois caminhos com CNPJ</div><ul>`
-      +(iguais
-        ?linha(t.a,'Pró-labore de 1 salário mínimo ('+brl(SM)+')',true)
-        :linha(t.a,'Pró-labore de 28% do faturamento ('+brl(t.a.pl)+')',t.best==='a')+linha(t.b,'Pró-labore de 1 salário mínimo ('+brl(SM)+')',t.best==='b'))
-      +`</ul><p class="sub" style="margin:6px 0 0">${iguais?'Com esse faturamento, o pró-labore mínimo já dá a menor alíquota.':'O valor da sessão usa o caminho mais barato (✓).'}</p>`;
-  }
-}
-function caixinhas(){
-  const r=num($('renda').value),cus=num($('qCus').value);
-  const d=divide(r,cus,guarda),imp=d.t.imp,cnpj=reg==='cnpj';
-  $('usando').innerHTML=`Usando suas respostas da seção 01: recebe <b>${cnpj?'pela empresa (CNPJ)':'no CPF'}</b> e o consultório custa <b>${brl(cus)}</b> por mês. <a href="#t-calc" id="volta">Alterar</a>`;
-  $('volta').onclick=e=>{e.preventDefault();document.querySelector('.price').scrollIntoView({behavior:'smooth'})};
-  const passos=[
-    ['Separe para impostos e INSS',imp,cnpj?'DAS, INSS e IR do pró-labore, calculados automaticamente':'Carnê-leão e INSS, calculados automaticamente'],
-    ['Pague o consultório',d.con,cnpj?'Sala, contas, CRP, sistemas e contador':'Sala, contas, CRP, sistemas'],
-    ['Guarde na reserva',d.col,guarda?guarda+'% do que entrou, numa aplicação de resgate imediato':'Você escolheu não guardar este mês']
-  ];
-  const sal=Math.max(0,d.sal);
-  const nota=cnpj&&d.sal>0&&d.t.pl?`Pró-labore de ${brl(d.t.pl)} + o restante como lucro. Esse você pode gastar.`:'Seu salário do mês. Esse você pode gastar.';
-  $('todo').innerHTML=passos.map(([a,v,t])=>`<li><b>${a}</b><span class="money">${brl(v)}</span><small>${t}</small></li>`).join('')
-    +`<li class="me"><b>Transfira para você</b><span class="money">${brl(sal)}</span><small>${nota}</small></li>`;
-  $('warn').style.display=r>0&&d.sal<-0.5?'block':'none';
-  const meta=num($('qSal').value)*6,ideal=r*.2,col=d.col;
-  const meses=v=>v>0?Math.ceil(meta/v):0;
-  const txt=m=>m<=12?m+(m===1?' mês':' meses'):(m/12).toLocaleString('pt-BR',{maximumFractionDigits:1})+' anos';
-  $('ideal').innerHTML=`<h3>O ideal</h3><p>Guardar <b>20%</b>, que hoje seria <b>${brl(ideal)}</b> por mês, até juntar <b>${brl(meta)}</b>: 6 meses do salário que você quer ganhar.</p>`
-    +(meta>0&&ideal>0?`<p>${guarda?`No ritmo que você escolheu, leva <b>${txt(meses(col))}</b>. `:''}No ideal, leva <b>${txt(meses(ideal))}</b>.</p>`:'')
-    +`<p class="note" style="margin-top:8px">Juntou os 6 meses? Daí em diante, o que você guarda pode ir para outros objetivos.</p>`;
+  const n=ses*44*.9/12;
+  const ok=n>0&&(sal>0||cus>0);
+  const fCpf=ok?faturamento(sal,cus,guarda,'cpf'):0;
+  const fa=ok?faturamento(sal,cus,guarda,'a'):0,fb=ok?faturamento(sal,cus,guarda,'b'):0;
+  const pa=sessao(fa,n),pb=sessao(fb,n),lo=Math.min(pa,pb),hi=Math.max(pa,pb);
+  const camCnpj=fa<=fb?'a':'b',fCnpj=Math.min(fa,fb);
+
+  $('pCpf').textContent=brl(sessao(fCpf,n));
+  $('fCpf').textContent='Faturamento: '+brl(fCpf)+' por mês';
+  const faixa=lo!==hi;
+  $('pCnpj').classList.toggle('faixa',faixa);
+  $('pCnpj').textContent=faixa?brl(lo)+' a '+brl(hi):brl(lo);
+  $('fCnpj').textContent='Faturamento: '+brl(fCnpj)+(faixa?' a '+brl(Math.max(fa,fb)):'')+' por mês';
+  $('faixaNota').hidden=!faixa;
+  $('sesMes').textContent=Math.round(n).toLocaleString('pt-BR');
+
+  const d=divide(ver==='cpf'?fCpf:fCnpj,cus,guarda,ver==='cpf'?'cpf':camCnpj);
+  $('fatV').textContent=brl(d.f);
+  const cnpj=ver==='cnpj';
+  $('todo').innerHTML=[
+    ['Impostos e contribuições',d.imp,cnpj?'DAS do Simples, INSS e imposto de renda do pró-labore':'INSS de autônomo e carnê-leão'],
+    ['Despesas profissionais',d.desp,cnpj?'Consultório + R$ 350 estimados de contador e taxas da empresa':'Os gastos do consultório que você informou'],
+    ['Reserva financeira',d.col,guarda+'% do faturamento, numa aplicação de resgate imediato']
+  ].map(([a,v,t])=>`<li><b>${a}</b><span class="money">${brl(v)}</span><small>${t}</small></li>`).join('')
+    +`<li class="me"><b>Dinheiro livre</b><span class="money">${brl(Math.max(0,d.livre))}</span><small>${cnpj?'Pró-labore + lucro. ':''}Esse é seu para gastar.</small></li>`;
 }
 function somar(){const t=itens.reduce((a,[i])=>a+num($(i).value),0);$('qCus').value=t>0?t.toLocaleString('pt-BR'):''}
-itens.forEach(([i])=>$(i).addEventListener('input',()=>{somar();all()}));
-function setGuarda(g){guarda=g;document.querySelectorAll('.chips button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.g===g));all()}
+itens.forEach(([i])=>$(i).addEventListener('input',somar));
+function setGuarda(g){guarda=g;document.querySelectorAll('.chips button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.g===g));calc()}
 document.querySelectorAll('.chips button').forEach(b=>b.addEventListener('click',()=>setGuarda(+b.dataset.g)));
-function setReg(r){reg=r;document.querySelectorAll('.reg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.r===r));all()}
-document.querySelectorAll('.reg button').forEach(b=>b.addEventListener('click',()=>setReg(b.dataset.r)));
+function setVer(v){ver=v;document.querySelectorAll('.res2 button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));calc()}
+document.querySelectorAll('.res2 button').forEach(b=>b.addEventListener('click',()=>setVer(b.dataset.v)));
 const dicas=[
  ['Duas contas, nunca uma','Se a vida sai da conta do trabalho, você gasta o dinheiro do imposto sem perceber.',['Abra uma conta digital gratuita só para o trabalho.','Receba dos pacientes só nela.','Transfira seu salário para a conta pessoal e pague a vida só dela.']],
  ['Pague-se um salário fixo','Sem salário fixo, você gasta muito no mês bom e aperta no mês fraco.',['Defina seu salário na calculadora.','Escolha um dia fixo do mês.','Programe a transferência automática para a conta pessoal.']],
  ['Imposto sai primeiro','Se ele fica na conta, parece sobra, você gasta e falta na hora de pagar.',['Crie uma caixinha "Imposto" no banco.','A cada pagamento recebido, mande o percentual para ela.','Use essa caixinha só para pagar o imposto.']],
- ['Monte o colchão','Sem reserva, férias, doença ou mês fraco viram dívida.',['Some quanto você gasta por mês para viver.','Sua meta é 6 vezes esse valor.','Guarde numa aplicação que você pode resgatar no mesmo dia.']],
+ ['Monte o colchão','Sem reserva, uma doença ou um mês fraco viram dívida.',['Some quanto você gasta por mês para viver.','Sua meta é 6 vezes esse valor.','Guarde numa aplicação que você pode resgatar no mesmo dia.']],
  ['Um horário do dinheiro por semana','Sem olhar toda semana, você só descobre o problema quando o dinheiro já faltou.',['Bloqueie 15 minutos na agenda, sempre no mesmo dia.','Confira quem pagou e quem falta.','Separe o dinheiro nas caixinhas.']],
  ['Combine o pagamento antes','Sem regra combinada, falta e atraso viram prejuízo seu.',['Deixe por escrito o valor, o prazo e a regra de faltas.','Prefira pagamento antecipado ou mensalidade.','Mande um lembrete com a chave Pix na véspera do vencimento.']],
  ['Revise o preço todo ano','Os custos sobem todo ano. Se o preço não sobe junto, você ganha menos.',['Refaça a conta da calculadora todo começo de ano.','Aplique o valor novo primeiro para quem está chegando.','Avise os pacientes atuais com 30 dias de antecedência.']],
@@ -404,14 +360,13 @@ addEventListener('hashchange',()=>tab(location.hash==='#dicas'?'dicas':'calc'));
 
 document.querySelectorAll('.vercomo').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();$('como').open=true;$('como').scrollIntoView({behavior:'smooth'})}));
 
-function all(){caixinhas();preco()}
-ids.forEach(i=>$(i).addEventListener('input',all));
+ids.forEach(i=>$(i).addEventListener('input',calc));
 function zerar(){
   ids.forEach(i=>$(i).value='');
   document.querySelector('.soma').open=false;
-  guarda=0;document.querySelectorAll('.chips button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.g===0));
   try{['quantoMeu','quantoMeu2','quantoMeu3'].forEach(k=>localStorage.removeItem(k))}catch(e){}
-  setReg('cpf');
+  ver='cpf';document.querySelectorAll('.res2 button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v==='cpf'));
+  setGuarda(RESERVA_SUGERIDA);
 }
 $('zerar').addEventListener('click',zerar);
 /* ao abrir, recarregar ou voltar para a página, sempre começa zerado */
