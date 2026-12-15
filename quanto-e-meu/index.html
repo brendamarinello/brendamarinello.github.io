@@ -91,6 +91,7 @@ header nav .on{border-bottom:1px solid var(--gold)}
 .big.faixa{font-size:clamp(30px,3.8vw,46px);white-space:normal}
 .duo .sub{display:block}
 .duo .fat{margin-top:12px;font-size:13px;opacity:.75}
+.duo .imp{font-size:14px;opacity:.9}.duo .imp+.fat{margin-top:4px}
 .steps{margin:12px 0 0;padding:0;list-style:none}
 .steps li{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:11px 0;border-top:1px solid #ffffff30;font-size:15px}
 .steps .money{font-size:24px}
@@ -103,7 +104,7 @@ header nav .on{border-bottom:1px solid var(--gold)}
     <h2>Quanto você precisa cobrar por sessão?</h2>
     <p class="lead">Responda quatro perguntas. A conta já desconta impostos, INSS, reserva, férias, feriados e faltas.</p>
 
-    <div class="q"><label for="qSal">Quanto você quer ganhar por mês, livre?</label><input id="qSal" type="text" inputmode="decimal" placeholder="0" autocomplete="off"></div>
+    <div class="q"><label for="qSal">Quanto você quer ganhar por mês?</label><input id="qSal" type="text" inputmode="decimal" placeholder="0" autocomplete="off"></div>
     <div class="q"><label for="qCus">Quanto você gasta com o consultório por mês?</label><input id="qCus" type="text" inputmode="decimal" placeholder="0" autocomplete="off">
       <details class="soma"><summary>Não sabe? Some aqui</summary>
         <p class="note" style="margin:8px 0 10px">Coloque o valor por mês. O que é pago uma vez por ano, divida por 12.</p>
@@ -127,8 +128,8 @@ header nav .on{border-bottom:1px solid var(--gold)}
   <div class="out" aria-live="polite">
     <div class="small">Cobre no mínimo, por sessão</div>
     <div class="duo">
-      <div><div class="small">No CPF</div><div class="big money" id="pCpf"></div><span class="sub">por sessão</span><span class="sub fat" id="fCpf"></span></div>
-      <div><div class="small">Com CNPJ</div><div class="big money" id="pCnpj"></div><span class="sub">por sessão</span><span class="sub fat" id="fCnpj"></span></div>
+      <div><div class="small">No CPF</div><div class="big money" id="pCpf"></div><span class="sub">por sessão</span><span class="sub fat imp" id="iCpf"></span><span class="sub fat" id="fCpf"></span></div>
+      <div><div class="small">Com CNPJ</div><div class="big money" id="pCnpj"></div><span class="sub">por sessão</span><span class="sub fat imp" id="iCnpj"></span><span class="sub fat" id="fCnpj"></span></div>
     </div>
     <ul class="steps"><li><span>Sessões por mês, na média</span><span class="money" id="sesMes"></span></li></ul>
     <p class="sub" id="faixaNota" style="margin:12px 0 0" hidden>No CNPJ, o valor depende de como o contador define seu pró-labore. O menor valor é o caminho mais barato.</p>
@@ -324,6 +325,9 @@ function calc(){
   $('pCnpj').textContent=faixa?brl(lo)+' a '+brl(hi):brl(lo);
   $('fCnpj').textContent='Faturamento: '+brl(fCnpj)+(faixa?' a '+brl(Math.max(fa,fb)):'')+' por mês';
   $('faixaNota').hidden=!faixa;
+  const iCpf=tribCPF(fCpf,cus),ia=tribCNPJ(fa,cus,'a'),ib=tribCNPJ(fb,cus,'b'),iLo=Math.min(ia,ib),iHi=Math.max(ia,ib);
+  $('iCpf').textContent='Impostos e INSS: '+brl(iCpf)+' por mês';
+  $('iCnpj').textContent='Impostos e INSS: '+(faixa&&Math.round(iLo)!==Math.round(iHi)?brl(iLo)+' a '+brl(iHi):brl(iLo))+' por mês';
   $('sesMes').textContent=Math.round(n).toLocaleString('pt-BR');
 
   const d=divide(ver==='cpf'?fCpf:fCnpj,cus,guarda,ver==='cpf'?'cpf':camCnpj);
