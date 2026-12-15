@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Minha rotina em números</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ====== CONFIG: coloque aqui o WhatsApp com DDI+DDD (ex.: "5541998901125"). Vazio = o paciente escolhe o contato ====== */
+:root{
+  --navy:#1F2D4D; --cream:#FBF7F0; --gold:#8A6626; --beige:#F4EFE4; --ink:#1C2333;
+  --muted:#6b6f7a; --line:#e4dccb;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--cream);color:var(--ink);font-family:Inter,system-ui,sans-serif;font-size:16px;line-height:1.5}
+.wrap{max-width:520px;margin:0 auto;padding:24px 20px 48px;min-height:100vh}
+.brand{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);text-align:center;margin-bottom:28px}
+h1,h2,.serif{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;color:var(--navy);line-height:1.15}
+h1{font-size:38px;margin-bottom:14px}
+h2{font-size:28px;margin-bottom:6px}
+.lead{color:var(--muted);margin-bottom:24px}
+.num-sec{font-family:"Cormorant Garamond",serif;font-style:italic;color:var(--gold);font-size:22px}
+.screen{display:none;animation:fade .45s ease}
+.screen.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.progress{height:3px;background:var(--line);border-radius:3px;margin-bottom:26px;overflow:hidden}
+.progress i{display:block;height:100%;background:var(--gold);transition:width .4s}
+.q{margin:22px 0}
+.q label,.q .lbl{display:block;font-weight:500;margin-bottom:8px}
+.q small{display:block;color:var(--muted);font-size:13px;margin:-4px 0 8px}
+input[type=text],input[type=number],textarea{width:100%;font:inherit;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+textarea{min-height:90px;resize:vertical}
+input:focus,textarea:focus{outline:2px solid var(--gold);outline-offset:1px;border-color:transparent}
+.money{position:relative}.money span{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--muted)}
+.money input{padding-left:42px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:9px 15px;font:inherit;font-size:14px;cursor:pointer;color:var(--ink);transition:.15s}
+.chip.sel{background:var(--navy);color:#fff;border-color:var(--navy)}
+.chips.col{flex-direction:column}.chips.col .chip{border-radius:10px;text-align:left}
+.stepper{display:flex;align-items:center;gap:14px}
+.stepper button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:22px;color:var(--navy);cursor:pointer}
+.stepper output{font-family:"Cormorant Garamond",serif;font-size:34px;color:var(--navy);min-width:60px;text-align:center}
+.btn{display:block;width:100%;border:0;border-radius:12px;padding:15px;font:inherit;font-weight:600;cursor:pointer;margin-top:12px;text-align:center;text-decoration:none}
+.btn.pri{background:var(--navy);color:#fff}
+.btn.sec{background:transparent;color:var(--navy);border:1px solid var(--navy)}
+.btn.wa{background:#1f7a4d;color:#fff}
+.err{color:#9a3a2a;font-size:14px;margin-top:10px;min-height:20px}
+.card-intro{background:var(--beige);border-radius:14px;padding:16px 18px;font-size:14px;color:var(--ink);margin:18px 0}
+
+/* stories */
+#stories{position:fixed;inset:0;background:var(--navy);color:var(--cream);display:none;flex-direction:column;z-index:10}
+#stories.on{display:flex}
+.bars{display:flex;gap:4px;padding:16px 16px 0}
+.bars i{flex:1;height:3px;background:rgba(255,255,255,.25);border-radius:3px;overflow:hidden}
+.bars i b{display:block;height:100%;width:0;background:var(--cream)}
+.bars i.done b{width:100%}
+.story{flex:1;display:flex;flex-direction:column;justify-content:center;padding:28px 28px 20px;max-width:520px;margin:0 auto;width:100%;animation:fade .5s ease}
+.story .kick{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#d9c39a;margin-bottom:18px}
+.story .big{font-family:"Cormorant Garamond",serif;font-size:64px;line-height:1;font-weight:600;color:#fff;margin-bottom:10px;word-break:break-word}
+.story .unit{font-family:"Cormorant Garamond",serif;font-style:italic;font-size:24px;color:#d9c39a;margin-bottom:22px}
+.story p{color:rgba(251,247,240,.85);font-size:16px;margin-bottom:12px}
+.story p strong{color:#fff}
+.story .note{font-size:12px;color:rgba(251,247,240,.5);margin-top:14px}
+.grid{display:grid;grid-template-columns:repeat(20,1fr);gap:3px;margin:18px 0 8px}
+.grid i{aspect-ratio:1;border-radius:2px;background:rgba(255,255,255,.14)}
+.grid i.f{background:#d9c39a}
+.gauge{position:relative;height:10px;border-radius:10px;background:linear-gradient(90deg,#6d8a72 0 25%,#c9a45c 25% 37.5%,#b0644d 37.5% 100%);margin:26px 0 30px}
+.gauge .pin{position:absolute;top:-7px;width:4px;height:24px;background:#fff;border-radius:2px;transform:translateX(-2px);transition:left 1.2s ease}
+.gauge .t{position:absolute;top:16px;font-size:11px;color:rgba(251,247,240,.6);transform:translateX(-50%)}
+.snav{display:flex;gap:10px;padding:0 20px 28px;max-width:520px;margin:0 auto;width:100%}
+.snav button{flex:1;padding:14px;border-radius:12px;font:inherit;font-weight:600;cursor:pointer;border:1px solid rgba(255,255,255,.35);background:transparent;color:var(--cream)}
+.snav button.go{background:var(--cream);color:var(--navy);border-color:var(--cream)}
+
+/* resumo */
+.sum{background:#fff;border:1px solid var(--line);border-radius:14px;padding:6px 18px;margin:18px 0}
+.row{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--beige);font-size:14px}
+.row:last-child{border:0}.row span:first-child{color:var(--muted)}.row span:last-child{font-weight:600;text-align:right}
+.sum h3{font-family:"Cormorant Garamond",serif;color:var(--gold);font-style:italic;font-weight:500;font-size:20px;padding:12px 0 2px}
+.foot{font-size:11px;color:var(--muted);margin-top:22px;text-align:center}
+.print-only{display:none}
+@media print{
+  @page{margin:16mm}
+  body{background:#fff}
+  .screen{display:none!important}#resumo{display:block!important}
+  .noprint,#stories{display:none!important}
+  .print-only{display:block}
+  .sum{break-inside:avoid;border-color:#ddd}
+  .wrap{padding:0}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand">Brenda Marinello · Psicóloga · CRP 08/23975</div>
+
+  <!-- INTRO -->
+  <section class="screen on" id="s0">
+    <div class="num-sec">um exercício rápido</div>
+    <h1>Minha rotina em números</h1>
+    <p class="lead">A ideia aqui é simples: transformar a sua rotina com a maconha em números, do jeito que ela é. Sem certo ou errado. Leva uns 5 minutos.</p>
+    <div class="card-intro">Responda pensando numa semana comum dos últimos meses. Não precisa ser exato: uma estimativa honesta já basta. No final você vê seus resultados e pode salvar em PDF ou me mandar.</div>
+    <button class="btn pri" onclick="go(1)">Iniciar</button>
+  </section>
+
+  <!-- 1: sobre você -->
+  <section class="screen" id="s1">
+    <div class="progress"><i style="width:20%"></i></div>
+    <div class="num-sec">01</div>
+    <h2>Antes, um pouco sobre você</h2>
+    <div class="q"><label for="nome">Seu nome</label><input id="nome" type="text" autocomplete="given-name"></div>
+    <div class="q"><label for="desejo">Algo que você gostaria muito de ter ou fazer</label><small>Uma viagem, um curso, uma moto, um tênis…</small><input id="desejo" type="text" placeholder="ex.: uma viagem pra praia"></div>
+    <div class="q"><label for="desejoValor">Quanto custa, mais ou menos?</label><div class="money"><span>R$</span><input id="desejoValor" type="number" inputmode="decimal" min="0"></div></div>
+    <div class="q"><label for="tempo">Algo que você gostaria de ter mais tempo pra fazer</label><small>Tocar um instrumento, treinar, estudar, ficar com alguém…</small><input id="tempo" type="text" placeholder="ex.: aprender violão"></div>
+    <button class="btn pri" onclick="go(2)">Continuar</button>
+    <button class="btn sec" onclick="go(0)">Voltar</button>
+  </section>
+
+  <!-- 2: rotina -->
+  <section class="screen" id="s2">
+    <div class="progress"><i style="width:40%"></i></div>
+    <div class="num-sec">02</div>
+    <h2>Sua rotina de uso</h2>
+    <div class="q"><span class="lbl">Em quantos dias da semana você fuma?</span>
+      <div class="chips" data-k="dias">
+        <button class="chip" data-v="0.5">menos de 1</button><button class="chip" data-v="1">1</button><button class="chip" data-v="2">2</button><button class="chip" data-v="3">3</button><button class="chip" data-v="4">4</button><button class="chip" data-v="5">5</button><button class="chip" data-v="6">6</button><button class="chip" data-v="7">todos</button>
+      </div></div>
+    <div class="q"><span class="lbl">Nesses dias, quantas vezes por dia?</span><small>Cada baseado, bong ou sessão conta como uma vez</small>
+      <div class="stepper"><button onclick="step(-1)" aria-label="menos">−</button><output id="vezes">1</output><button onclick="step(1)" aria-label="mais">+</button></div></div>
+    <div class="q"><span class="lbl">Quanto tempo dura o efeito de cada vez?</span>
+      <div class="chips" data-k="dur">
+        <button class="chip" data-v="1">1h</button><button class="chip" data-v="2">2h</button><button class="chip" data-v="3">3h</button><button class="chip" data-v="4">4h</button><button class="chip" data-v="5">5h ou mais</button>
+      </div></div>
+    <div class="q"><span class="lbl">Quando costuma ser a primeira vez do dia?</span>
+      <div class="chips" data-k="primeiro">
+        <button class="chip" data-v="logo ao acordar">logo ao acordar</button><button class="chip" data-v="de manhã">de manhã</button><button class="chip" data-v="à tarde">à tarde</button><button class="chip" data-v="à noite">à noite</button>
+      </div></div>
+    <div class="err" id="e2"></div>
+    <button class="btn pri" onclick="go(3)">Continuar</button>
+    <button class="btn sec" onclick="go(1)">Voltar</button>
+  </section>
+
+  <!-- 3: gasto e tempo -->
+  <section class="screen" id="s3">
+    <div class="progress"><i style="width:60%"></i></div>
+    <div class="num-sec">03</div>
+    <h2>Gastos e tempo</h2>
+    <div class="q"><label for="gasto">Quanto você gasta por semana, em média?</label><small>Se for por mês, divida por 4</small><div class="money"><span>R$</span><input id="gasto" type="number" inputmode="decimal" min="0"></div></div>
+    <div class="q"><label for="anos">Há quantos anos você fuma mais ou menos nesse ritmo?</label><small>Pode usar meio: 0,5 = seis meses</small><input id="anos" type="number" inputmode="decimal" min="0" step="0.5"></div>
+    <div class="q"><label for="inicio">Com que idade você começou a fumar?</label><input id="inicio" type="number" inputmode="numeric" min="5" max="90"></div>
+    <div class="err" id="e3"></div>
+    <button class="btn pri" onclick="go(4)">Continuar</button>
+    <button class="btn sec" onclick="go(2)">Voltar</button>
+  </section>
+
+  <!-- 4: últimos 6 meses -->
+  <section class="screen" id="s4">
+    <div class="progress"><i style="width:80%"></i></div>
+    <div class="num-sec">04</div>
+    <h2>Nos últimos 6 meses…</h2>
+    <p class="lead">Seis perguntas rápidas. Marque o que for mais perto da sua realidade.</p>
+    <div id="cudit"></div>
+    <div class="err" id="e4"></div>
+    <button class="btn pri" onclick="go('stories')">Ver meus números</button>
+    <button class="btn sec" onclick="go(3)">Voltar</button>
+  </section>
+
+  <!-- 5: reflexão -->
+  <section class="screen" id="s5">
+    <div class="progress"><i style="width:95%"></i></div>
+    <div class="num-sec">05</div>
+    <h2>E aí, o que ficou?</h2>
+    <div class="q"><label for="chamou">O que mais te chamou atenção nesses números?</label><textarea id="chamou"></textarea></div>
+    <div class="q"><span class="lbl">De 0 a 10, quão importante é pra você mudar alguma coisa nessa rotina?</span>
+      <div class="chips" data-k="imp"></div></div>
+    <div class="q"><span class="lbl">E de 0 a 10, quão confiante você se sente de que conseguiria, se quisesse?</span>
+      <div class="chips" data-k="conf"></div></div>
+    <button class="btn pri" onclick="go('resumo')">Ver resumo</button>
+  </section>
+
+  <!-- RESUMO -->
+  <section class="screen" id="resumo">
+    <div class="num-sec">resumo</div>
+    <h2>Minha rotina em números</h2>
+    <p class="lead" id="rnome"></p>
+    <div id="rbox"></div>
+    <div class="noprint">
+      <button class="btn pri" onclick="window.print()">Salvar em PDF</button>
+      <a class="btn wa" id="wa" target="_blank" rel="noopener">Enviar pra Brenda no WhatsApp</a>
+      <button class="btn sec" onclick="openStories()">Rever os números</button>
+      <button class="btn sec" onclick="if(confirm('Apagar as respostas e iniciar de novo?'))location.reload()">Iniciar de novo</button>
+      <p class="foot">No celular: em "Salvar em PDF", escolha "Salvar como PDF" ou use o botão de compartilhar.</p>
+    </div>
+    <p class="foot">Questionário baseado no CUDIT-R (Adamson et al., 2010). Valores são estimativas a partir das suas respostas.</p>
+  </section>
+</div>
+
+<!-- STORIES -->
+<div id="stories">
+  <div class="bars" id="bars"></div>
+  <div id="stage" style="flex:1;display:flex"></div>
+  <div class="snav"><button id="bPrev" onclick="sMove(-1)">Voltar</button><button class="go" id="bNext" onclick="sMove(1)">Próximo</button></div>
+</div>
+
+<script>
+const WHATS = ""; // ex.: "5541998901125"
+
+const st = {vezes:1};
+const $ = id => document.getElementById(id);
+const brl = v => v.toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0});
+const n0 = v => Math.round(v).toLocaleString('pt-BR');
+const n1 = v => v.toLocaleString('pt-BR',{maximumFractionDigits:1});
+
+// CUDIT-R itens 3 a 8 (1 e 2 vêm da rotina)
+const f5 = ["Nunca","Menos de 1x por mês","Todo mês","Toda semana","Todo dia ou quase"];
+const Q = [
+  ["Quantas vezes você percebeu que não conseguia parar depois de começar?", f5],
+  ["Quantas vezes deixou de fazer algo que era esperado de você por causa do uso?", f5],
+  ["Quantas vezes passou muito tempo conseguindo, usando ou se recuperando?", f5],
+  ["Quantas vezes teve dificuldade de memória ou concentração depois de usar?", f5],
+  ["Quantas vezes usou em situação de risco, como dirigindo ou cuidando de alguém?", f5],
+  ["Você já pensou em diminuir ou parar e não conseguiu?", ["Nunca","Sim, mas não nos últimos 6 meses","Sim, nos últimos 6 meses"], [0,2,4]]
+];
+$('cudit').innerHTML = Q.map((q,i)=>`<div class="q"><span class="lbl">${q[0]}</span><div class="chips col" data-k="c${i}">${
+  q[1].map((o,j)=>`<button class="chip" data-v="${q[2]?q[2][j]:j}">${o}</button>`).join('')}</div></div>`).join('');
+['imp','conf'].forEach(k=>{document.querySelector(`[data-k=${k}]`).innerHTML=[...Array(11).keys()].map(i=>`<button class="chip" data-v="${i}">${i}</button>`).join('')});
+
+document.addEventListener('click',e=>{
+  const c=e.target.closest('.chip'); if(!c)return;
+  const g=c.parentElement; g.querySelectorAll('.chip').forEach(x=>x.classList.remove('sel'));
+  c.classList.add('sel'); st[g.dataset.k]=c.dataset.v;
+});
+function step(d){st.vezes=Math.max(1,Math.min(20,st.vezes+d));$('vezes').textContent=st.vezes}
+const num = id => parseFloat(String($(id).value).replace(',','.'))||0;
+
+function check(to){
+  if(to===3){ if(!st.dias||!st.dur){$('e2').textContent='Marque os dias e quanto tempo dura o efeito.';return false} $('e2').textContent=''}
+  if(to===4){ if(!$('gasto').value||$('anos').value===''){$('e3').textContent='Preencha o gasto e há quanto tempo.';return false} $('e3').textContent=''}
+  if(to==='stories'){ for(let i=0;i<Q.length;i++) if(st['c'+i]===undefined){$('e4').textContent='Falta responder alguma pergunta.';return false} $('e4').textContent=''}
+  return true;
+}
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));$(id).classList.add('on');window.scrollTo(0,0)}
+function go(to){
+  const cur=document.querySelector('.screen.on').id;
+  const fwd = typeof to==='number' ? to>parseInt(cur.slice(1)) : true;
+  if(fwd && !check(to)) return;
+  if(to==='stories'){calc();openStories();return}
+  if(to==='resumo'){buildSummary();show('resumo');return}
+  show('s'+to);
+}
+
+// ===== cálculos =====
+let R={};
+function calc(){
+  const dias=parseFloat(st.dias), vezes=st.vezes, dur=parseFloat(st.dur);
+  const hDia=Math.min(vezes*dur,16);
+  const usosAno=dias*vezes*52;
+  const hAno=dias*hDia*52;
+  const acordadoAno=16*365;
+  const anos=num('anos');
+  const gSem=num('gasto'), gMes=gSem*52/12, gAno=gSem*52;
+  const r=0.008, n=120, fv=gMes*((Math.pow(1+r,n)-1)/r);
+  const it1 = dias>=4?4: dias>=2?3: 2;
+  const it2 = hDia<1?0: hDia<=2?1: hDia<=4?2: hDia<=6?3:4;
+  let score=it1+it2; for(let i=0;i<Q.length;i++) score+=parseInt(st['c'+i]);
+  R={dias,vezes,dur,hDia,usosAno,metros:usosAno*0.08,hAno,diasAcordado:hAno/16,pct:hAno/acordadoAno*100,
+     anos,hTotal:hAno*anos,gSem,gMes,gAno,gTotal:gAno*anos,fv,score,
+     nome:$('nome').value.trim(),desejo:$('desejo').value.trim(),desejoV:num('desejoValor'),tempo:$('tempo').value.trim(),
+     inicio:$('inicio').value,primeiro:st.primeiro||''};
+}
+function faixa(s){return s>=12?'acima do ponto de corte de 12, usado em pesquisas como sinal de possível transtorno por uso de cannabis':
+  s>=8?'acima do ponto de corte de 8, usado em pesquisas como sinal de uso de risco':'abaixo dos pontos de corte usados em pesquisas'}
+
+// ===== stories =====
+let S=[],si=0;
+function buildStories(){
+  S=[];
+  const comp = R.metros>=105 ? `Uns <strong>${n1(R.metros/105)} campos de futebol</strong> de comprimento.` : `Uns <strong>${n0(R.metros)} metros</strong> de comprimento.`;
+  S.push({k:'em um ano',big:R.usosAno,u:'vezes',p:[`${R.dias<1?'Menos de 1 dia':R.dias+' dia'+(R.dias>1?'s':'')} por semana × ${R.vezes} ${R.vezes>1?'vezes':'vez'} por dia × 52 semanas.`,`Se cada um ficasse lado a lado numa fila, ela teria ${comp.charAt(0).toLowerCase()+comp.slice(1)}`]});
+  const fill=Math.min(100,Math.round(R.pct));
+  S.push({k:'tempo sob efeito, por ano',big:R.hAno,u:'horas',p:[`É como passar <strong>${n0(R.diasAcordado)} dias inteiros acordado</strong> sob efeito, todo ano.`,`Cada quadradinho é 1% do seu tempo acordado no ano:`],grid:fill,note:`Considerando 16 horas acordado por dia.`});
+  if(R.tempo) S.push({k:'e se esse tempo fosse pra outra coisa',big:R.hAno,u:'horas de '+R.tempo,p:[`Isso dá umas <strong>${n1(R.hAno/52)} horas por semana</strong> pra ${R.tempo}.`,`Pra ter uma ideia: muita gente aprende o básico de algo novo com 100 a 200 horas de prática.`]});
+  if(R.anos>0) S.push({k:`desde que está nesse ritmo (${n1(R.anos)} ${R.anos==1?'ano':'anos'})`,big:R.hTotal/16,u:'dias acordado sob efeito',p:[`Somando tudo, são cerca de <strong>${n1(R.hTotal/16/30)} meses</strong> da sua vida acordada.`]});
+  S.push({k:'quanto vai, por ano',big:R.gAno,money:1,u:'por ano',p:[`São <strong>${brl(R.gMes)}</strong> por mês.`, R.anos>0?`Desde que está nesse ritmo: cerca de <strong>${brl(R.gTotal)}</strong>.`:'']});
+  if(R.desejo&&R.desejoV>0){const x=R.gAno/R.desejoV;
+    S.push({k:'aquilo que você quer',big:x,dec:1,u:'× '+R.desejo,p:[x>=1?`Com o valor de um ano, daria pra pagar <strong>${R.desejo}</strong> ${n1(x)} ${x>=2?'vezes':'vez'}.`:`O valor de um ano já cobre <strong>${n0(x*100)}%</strong> de ${R.desejo}.`, `Ou: a cada <strong>${n0(R.desejoV/R.gSem)} semanas</strong>, vai o valor inteiro de ${R.desejo}.`]});}
+  S.push({k:'um exercício de imaginação',big:R.fv,money:1,u:'em 10 anos',p:[`Se os ${brl(R.gMes)} do mês fossem guardados todo mês por 10 anos, rendendo 0,8% ao mês, esse seria o valor no final.`],note:'Simulação hipotética, só pra ter noção de escala.'});
+  if(R.primeiro) S.push({k:'o primeiro do dia',txt:R.primeiro,u:'',p:[R.primeiro==='logo ao acordar'||R.primeiro==='de manhã'?`Na maioria dos dias de uso, ela já está presente antes de o dia começar de verdade.`:`É quando costuma entrar na sua rotina.`, R.inicio?`Você começou com <strong>${R.inicio} anos</strong>.`:'']});
+  S.push({k:'questionário (CUDIT-R)',big:R.score,u:'de 32 pontos',p:[`Sua pontuação ficou <strong>${faixa(R.score)}</strong>.`],gauge:R.score,note:'Questionário usado em pesquisas e na clínica (Adamson et al., 2010). Não é diagnóstico: é um ponto de partida pra gente conversar.'});
+}
+function openStories(){buildStories();si=0;$('stories').classList.add('on');$('bars').innerHTML=S.map(()=>'<i><b></b></i>').join('');renderS()}
+function renderS(){
+  const s=S[si];
+  [...$('bars').children].forEach((b,i)=>b.classList.toggle('done',i<=si));
+  let h=`<div class="story"><div class="kick">${s.k}</div>`;
+  h+= s.txt?`<div class="big" style="font-size:48px">${s.txt}</div>`:`<div class="big" id="cnt">0</div>`;
+  h+=`<div class="unit">${s.u}</div>`;
+  if(s.gauge!==undefined) h+=`<div class="gauge"><div class="pin" id="pin" style="left:0"></div><span class="t" style="left:25%">8</span><span class="t" style="left:37.5%">12</span><span class="t" style="left:100%">32</span></div>`;
+  h+=s.p.filter(Boolean).map(x=>`<p>${x}</p>`).join('');
+  if(s.grid!==undefined) h+=`<div class="grid">${[...Array(100)].map((_,i)=>`<i class="${i<s.grid?'f':''}"></i>`).join('')}</div>`;
+  if(s.note) h+=`<div class="note">${s.note}</div>`;
+  $('stage').innerHTML=h+'</div>';
+  $('bPrev').style.visibility=si?'visible':'hidden';
+  $('bNext').textContent= si===S.length-1?'Continuar':'Próximo';
+  if(!s.txt) countUp($('cnt'),s.big,s.money,s.dec);
+  if(s.gauge!==undefined) setTimeout(()=>$('pin').style.left=Math.min(100,s.gauge/32*100)+'%',80);
+}
+function countUp(el,to,money,dec){
+  const t0=performance.now(),d=1300;
+  const fmt=v=>money?brl(v):dec?n1(v):n0(v);
+  (function f(t){const k=Math.min(1,(t-t0)/d),e=1-Math.pow(1-k,3);el.textContent=fmt(to*e);if(k<1)requestAnimationFrame(f)})(t0);
+}
+function sMove(d){
+  si+=d;
+  if(si>=S.length){$('stories').classList.remove('on'); if(st.imp===undefined) show('s5'); else {buildSummary();show('resumo')} return}
+  if(si<0)si=0; renderS();
+}
+
+// ===== resumo =====
+function buildSummary(){
+  if(!R.usosAno&&R.usosAno!==0)calc();
+  const hoje=new Date().toLocaleDateString('pt-BR');
+  $('rnome').textContent=(R.nome?R.nome+' · ':'')+hoje;
+  const rows=[
+    ['Rotina',[
+      ['Dias por semana',R.dias<1?'menos de 1':R.dias],['Vezes por dia',R.vezes],['Duração do efeito',R.dur>=5?'5h ou mais':R.dur+'h'],
+      ['Primeira do dia',R.primeiro||'—'],['Idade de início',R.inicio||'—'],['Anos nesse ritmo',n1(R.anos)]]],
+    ['Em números',[
+      ['Vezes por ano',n0(R.usosAno)],['Horas sob efeito por ano',n0(R.hAno)+' h'],['Dias acordado sob efeito por ano',n0(R.diasAcordado)],
+      ['% do tempo acordado',n1(R.pct)+'%'],['Gasto por mês',brl(R.gMes)],['Gasto por ano',brl(R.gAno)],
+      ['Gasto desde que está nesse ritmo',brl(R.gTotal)],['Guardando por 10 anos (simulação)',brl(R.fv)]]],
+    ['Questionário (CUDIT-R)',[['Pontuação',R.score+' de 32']]],
+    ['Reflexão',[
+      ['O que chamou atenção',$('chamou').value.trim()||'—'],['Importância de mudar',(st.imp??'—')+' / 10'],['Confiança',(st.conf??'—')+' / 10']]]
+  ];
+  if(R.desejo&&R.desejoV>0) rows[1][1].push(['Dá pra '+R.desejo,n1(R.gAno/R.desejoV)+'× por ano']);
+  $('rbox').innerHTML=rows.map(([t,r])=>`<div class="sum"><h3>${t}</h3>${r.map(([a,b])=>`<div class="row"><span>${a}</span><span>${esc(String(b))}</span></div>`).join('')}</div>`).join('');
+  const txt=`*Minha rotina em números*${R.nome?' — '+R.nome:''} (${hoje})\n\n`+rows.map(([t,r])=>`*${t}*\n`+r.map(([a,b])=>`• ${a}: ${b}`).join('\n')).join('\n\n');
+  $('wa').href=(WHATS?`https://wa.me/${WHATS}`:'https://wa.me/')+'?text='+encodeURIComponent(txt);
+}
+function esc(s){return s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}
+document.addEventListener('keydown',e=>{if(!$('stories').classList.contains('on'))return;if(e.key==='ArrowRight')sMove(1);if(e.key==='ArrowLeft')sMove(-1)});
+</script>
+</body>
+</html>
